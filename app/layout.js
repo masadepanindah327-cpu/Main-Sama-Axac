@@ -1,0 +1,23 @@
+import "@fontsource/russo-one/400.css";
+import "@fontsource/chakra-petch/500.css";
+import "@fontsource/chakra-petch/700.css";
+import "./globals.css";
+
+export const metadata = {
+  title: "Main Sama Axac",
+  description: "Mini game buat mabar: catur, sumo, dan balapan.",
+};
+
+// Runs before paint so the saved theme does not flash.
+const boot = `try{var t=localStorage.getItem("tema");if(t!=="terang"&&t!=="gelap")t=matchMedia("(prefers-color-scheme: light)").matches?"terang":"gelap";document.documentElement.dataset.theme=t;if(localStorage.getItem("gerak")==="off"||matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.dataset.motion="off"}catch(e){}`;
+
+export default function RootLayout({ children }) {
+  return (
+    <html lang="id" data-theme="gelap" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: boot }} />
+      </head>
+      <body>{children}</body>
+    </html>
+  );
+}

@@ -1,0 +1,96 @@
+/* Aurora UI: flowing blue and orange light. Orange is kept for focus and action. */
+:root{
+  --bg:#050b18; --ink:#f4f8ff; --soft:#a9b8d4; --glass:rgba(16,28,52,.62); --line:rgba(160,190,255,.2);
+  --accent:#ff7a1a; --glow:.5;
+}
+:root[data-theme="terang"]{
+  --bg:#eef4ff; --ink:#0b1730; --soft:#3d4d6e; --glass:rgba(255,255,255,.72); --line:rgba(30,60,130,.16); --glow:.38;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{color-scheme:dark}
+html[data-theme="terang"]{color-scheme:light}
+body{min-height:100svh;background:var(--bg);color:var(--ink);font:500 1rem/1.5 "Chakra Petch",system-ui,sans-serif;overflow-x:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+
+.backdrop{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.backdrop canvas{position:absolute;inset:0;width:100%;height:100%}
+.aurora{position:absolute;width:90vmax;height:90vmax;border-radius:50%;opacity:var(--glow);
+  background:radial-gradient(closest-side,var(--c),transparent);animation:flow 11s ease-in-out infinite alternate}
+.a1{--c:#2563eb;top:-40vmax;left:-35vmax}
+.a2{--c:#0ea5e9;top:10%;right:-55vmax;animation-duration:14s;animation-delay:-5s}
+.a3{--c:#ff7a1a;bottom:-55vmax;left:-20vmax;animation-duration:9s;animation-delay:-3s}
+
+.top{display:flex;align-items:center;gap:8px;max-width:1100px;margin:0 auto;padding:12px 16px}
+.top strong{margin-right:auto;font:400 1.25rem "Russo One",sans-serif}
+.top button{min-height:44px;padding:0 14px;background:var(--glass);border:1px solid var(--line);border-radius:12px;
+  backdrop-filter:blur(12px);font-weight:700;font-size:.875rem;transition:scale .15s,border-color .15s}
+.top button:hover{border-color:var(--accent)}
+.top button:active{scale:.94}
+main{max-width:1100px;margin:0 auto;padding:0 16px}
+
+.hero{padding:40px 0 32px}
+h1{font:400 clamp(2.9rem,13vw,6.5rem)/.98 "Russo One",sans-serif;max-width:9ch;text-wrap:balance;
+  background:linear-gradient(100deg,var(--ink) 35%,#38bdf8,var(--accent),var(--ink) 80%);background-size:250% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;animation:sheen 9s ease-in-out infinite alternate;padding-bottom:4px}
+[data-theme="terang"] h1{background-image:linear-gradient(100deg,var(--ink) 35%,#1d4ed8,#b45309,var(--ink) 80%)}
+.hero p{color:var(--soft);font-size:1.125rem;max-width:26ch;margin:14px 0 24px}
+.player{display:block;max-width:340px}
+.player span{display:block;font-weight:700;font-size:.875rem;margin-bottom:6px}
+.player input{width:100%;min-height:52px;padding:0 16px;border-radius:14px;border:1px solid var(--line);background:var(--glass);
+  color:var(--ink);font:700 1.125rem "Chakra Petch",sans-serif;transition:box-shadow .2s,border-color .2s}
+.player input::placeholder{color:var(--soft)}
+.player input:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(255,122,26,.25);outline:none}
+
+/* Each game has its own color and shape; chess is the headline tile. */
+.games{list-style:none;display:grid;gap:16px;padding-bottom:24px;perspective:900px}
+.games button{position:relative;display:flex;flex-direction:column;align-items:flex-start;width:100%;height:100%;overflow:hidden;
+  padding:20px;border:1px solid rgba(255,255,255,.2);border-radius:24px;color:#fff;text-align:left;background:var(--tile);
+  transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .18s ease-out,scale .15s}
+.games button::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .2s;
+  background:radial-gradient(260px circle at var(--x,50%) var(--y,50%),rgba(255,255,255,.28),transparent 70%)}
+.games button:hover::after,.games button:active::after,.games button:focus-visible::after{opacity:1}
+.games button:active{scale:.97}
+.games svg{display:block;width:100%;height:170px;margin-bottom:12px}
+.name{font:400 2rem/1.1 "Russo One",sans-serif}
+.line{font-weight:700;margin-top:4px}
+.players{margin-top:10px;font-size:.875rem;font-weight:700;background:rgba(0,0,0,.32);padding:4px 10px;border-radius:8px}
+.catur{--tile:linear-gradient(155deg,#1d4ed8,#172554)}
+.sumo{--tile:linear-gradient(155deg,#c2410c,#5b1a06)}
+.balap{--tile:linear-gradient(155deg,#0f766e,#083f3b)}
+
+footer{color:var(--soft);max-width:1100px;margin:0 auto;padding:8px 16px 32px;font-size:.875rem}
+dialog{margin:auto;width:min(92vw,400px);padding:24px;border:1px solid var(--line);border-radius:22px;
+  background:var(--glass);color:var(--ink);backdrop-filter:blur(22px)}
+dialog[open]{animation:pop .22s ease-out}
+dialog::backdrop{background:rgba(2,6,16,.6)}
+dialog h2{font:400 2rem "Russo One",sans-serif}
+dialog p{margin:10px 0}
+dialog button{width:100%;min-height:52px;margin-top:8px;background:var(--accent);color:#1c0b00;font-weight:700;border:0;border-radius:14px}
+
+.tile{opacity:.3;animation:blink 2.2s ease-in-out infinite alternate}
+.tile.dim{opacity:.1;animation:none}
+.float{animation:float 2.6s ease-in-out infinite alternate}
+.orbit{animation:orbit 3s linear infinite}
+.push-l{animation:push 1.1s ease-in-out infinite alternate}
+.push-r{animation:push 1.1s ease-in-out infinite alternate}
+.clash{animation:blink 1.1s ease-in-out infinite alternate}
+.car{animation:lap 3.2s linear infinite}
+.rival{animation-duration:3.9s;animation-delay:-1.4s}
+
+@keyframes flow{to{transform:translate(14vmax,10vmax) scale(1.25)}}
+@keyframes sheen{to{background-position:100% 0}}
+@keyframes blink{to{opacity:.85}}
+@keyframes float{to{translate:0 -8px}}
+@keyframes orbit{to{stroke-dashoffset:-490}}
+@keyframes push{from{translate:-6px 0}to{translate:5px 0}}
+@keyframes lap{to{stroke-dashoffset:-100}}
+@keyframes pop{from{scale:.85;opacity:0}}
+
+@media (min-width:760px){
+  .games{grid-template-columns:1.35fr 1fr;grid-auto-rows:1fr}
+  .catur{grid-row:span 2}
+  .catur svg{height:auto;flex:1;min-height:200px}
+}
+[data-motion="off"] *{animation-play-state:paused!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
