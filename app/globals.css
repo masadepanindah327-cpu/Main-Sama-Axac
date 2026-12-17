@@ -54,13 +54,13 @@ h1 span{display:inline-block}
 
 /* Each game has its own color and shape; chess is the headline tile. */
 .games{list-style:none;display:grid;gap:16px;padding-bottom:24px;perspective:900px}
-.games button{position:relative;display:flex;flex-direction:column;align-items:flex-start;width:100%;height:100%;overflow:hidden;
+.games a{text-decoration:none;position:relative;display:flex;flex-direction:column;align-items:flex-start;width:100%;height:100%;overflow:hidden;
   padding:20px;border:1px solid rgba(255,255,255,.2);border-radius:24px;color:#fff;text-align:left;background:var(--tile);
   transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .18s ease-out,scale .15s}
-.games button::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .2s;
+.games a::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .2s;
   background:radial-gradient(260px circle at var(--x,50%) var(--y,50%),rgba(255,255,255,.28),transparent 70%)}
-.games button:hover::after,.games button:active::after,.games button:focus-visible::after{opacity:1}
-.games button:active{scale:.97}
+.games a:hover::after,.games a:active::after,.games a:focus-visible::after{opacity:1}
+.games a:active{scale:.97}
 .games svg{display:block;width:100%;height:170px;margin-bottom:12px}
 .name{font:400 2rem/1.1 "Russo One",sans-serif}
 .line{font-weight:700;margin-top:4px}
@@ -68,16 +68,14 @@ h1 span{display:inline-block}
 .catur{--tile:linear-gradient(155deg,#1d4ed8,#172554)}
 .sumo{--tile:linear-gradient(155deg,#c2410c,#5b1a06)}
 .balap{--tile:linear-gradient(155deg,#0f766e,#083f3b)}
+.tictactoe{--tile:linear-gradient(155deg,#9f1239,#4c0519)}
+.empat{--tile:linear-gradient(155deg,#0369a1,#082f49)}
+.othello{--tile:linear-gradient(155deg,#15803d,#052e16)}
 
 footer{color:var(--soft);max-width:1100px;margin:0 auto;padding:8px 16px 110px;font-size:.875rem}
-dialog{margin:auto;width:min(92vw,400px);padding:24px;border:1px solid var(--line);border-radius:22px;
-  background:var(--glass);color:var(--ink);backdrop-filter:blur(22px)}
+dialog{margin:auto;border:1px solid var(--line);border-radius:22px;background:var(--glass);color:var(--ink);backdrop-filter:blur(22px)}
 dialog[open]{animation:pop .22s ease-out}
 dialog::backdrop{background:rgba(2,6,16,.6)}
-dialog h2{font:400 2rem "Russo One",sans-serif}
-dialog p{margin:10px 0}
-dialog:not(.palette) button{width:100%;min-height:52px;margin-top:8px;background:var(--accent);color:#1c0b00;font-weight:700;border:0;border-radius:14px}
-
 .how{display:grid;gap:20px;align-items:center;margin:20px 0;padding:24px 20px;border:1px solid var(--line);border-radius:28px;background:var(--glass)}
 h2{font:400 1.8rem/1.15 "Russo One",sans-serif;margin-bottom:12px}
 dt{font-weight:700;font-size:1.125rem;margin-top:12px}
@@ -113,6 +111,7 @@ dd,.note{color:var(--soft)}
 @keyframes push{from{translate:-6px 0}to{translate:5px 0}}
 @keyframes lap{to{stroke-dashoffset:-100}}
 @keyframes shimmer{to{background-position:-120% 0}}
+@keyframes flip{45%,55%{transform:scaleX(.1)}}
 @keyframes pop{from{scale:.85;opacity:0}}
 
 @media (min-width:760px){
@@ -121,13 +120,85 @@ dd,.note{color:var(--soft)}
   footer{padding-bottom:32px}
   .intro{padding:72px 48px 56px}
   .how{grid-template-columns:1fr 1fr;padding:36px}
-  .games{grid-template-columns:1.35fr 1fr;grid-auto-rows:1fr}
-  .catur{grid-row:span 2}
-  .catur svg{height:auto;flex:1;min-height:200px}
+  .games{grid-template-columns:repeat(3,1fr)}
+  .catur{grid-column:span 2}
 }
+.flip{animation:flip 2.4s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
 [data-motion="off"] *{animation-play-state:paused!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* soft scrim so text stays readable over the moving net */
 .intro{position:relative;background:linear-gradient(90deg,var(--scrim) 0,var(--scrim) 55%,transparent)}
 :root{--scrim:rgba(8,18,40,.72)}
 :root[data-theme="terang"]{--scrim:rgba(226,236,255,.78)}
+
+/* game screens: each game keeps its own tile color */
+.play{max-width:560px;padding-bottom:40px;display:flex;flex-direction:column;align-items:stretch;gap:12px}
+.play header{display:flex;align-items:center;gap:14px;margin-top:12px;padding:12px;border-radius:20px;background:var(--tile);color:#fff}
+.play header h1{font-size:1.7rem;max-width:none}
+.play header .plain{color:#fff;border-color:rgba(255,255,255,.4)}
+.plain{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--glass);color:var(--ink);text-decoration:none;font-weight:700}
+.go{min-height:52px;border:0;border-radius:14px;background:var(--accent);color:#1c0b00;font-weight:700;font-size:1.05rem}
+.go:active,.plain:active{scale:.96}
+.setup{display:grid;gap:16px}
+fieldset{border:0}
+legend{font-weight:700;margin-bottom:6px}
+fieldset label{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 16px;margin:0 8px 8px 0;border-radius:12px;border:2px solid var(--line);background:var(--glass);font-weight:700;cursor:pointer}
+fieldset label:has(:checked){border-color:var(--accent)}
+fieldset input{accent-color:var(--accent);width:18px;height:18px}
+.score{display:flex;gap:8px;list-style:none}
+.score li{flex:1;min-width:0;text-align:center;padding:6px;border-radius:12px;background:var(--glass);border:1px solid var(--line);font-size:.85rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.score b{display:block;font:400 1.6rem "Russo One",sans-serif}
+.status{display:flex;justify-content:center;align-items:center;gap:8px;font-weight:700;font-size:1.1rem;min-height:28px;text-align:center}
+.tally{text-align:center;color:var(--soft)}
+.chip{width:16px;height:16px;border-radius:50%}
+.p0{--pc:#38bdf8}.p1{--pc:#ff7a1a}
+.chip{background:var(--pc)}
+.grid{display:grid;grid-template-columns:repeat(var(--w),1fr);gap:4px;width:100%;padding:8px;border-radius:18px;background:var(--tile)}
+.grid button{aspect-ratio:1;min-width:0;display:grid;place-items:center;border:0;border-radius:10px;background:rgba(0,0,0,.32);padding:6%}
+.grid button:disabled{cursor:default}
+.grid button.last{box-shadow:inset 0 0 0 3px #fff}
+.grid button.hint{box-shadow:inset 0 0 0 3px rgba(255,255,255,.55)}
+.piece{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:var(--pc);color:var(--pc);animation:pop .22s ease-out}
+.g-tictactoe .piece{background:none;font:400 clamp(2.5rem,18vw,5rem)/1 "Russo One",sans-serif}
+.g-empat{gap:3px}
+.g-empat button{border-radius:50%}
+.g-othello{gap:2px;padding:6px}
+.g-othello button{border-radius:4px;padding:8%}
+.chess{gap:0;padding:6px}
+.chess button{border-radius:0;padding:4%}
+.chess button.light{background:#dbe4f3}
+.chess button.dark{background:#5b76ad}
+.chess button.last{box-shadow:inset 0 0 0 3px #fde047}
+.chess button.picked{background:#fde047}
+.chess button.hint{box-shadow:inset 0 0 0 4px #ff7a1a}
+.man{width:100%;height:100%;stroke-width:2;stroke-linejoin:round}
+.man.w{fill:#fff;stroke:#0b1730}
+.man.b{fill:#0b1730;stroke:#fff}
+.promo{display:flex;align-items:center;justify-content:center;gap:8px}
+.promo button{width:56px;height:56px;padding:6px;border-radius:12px;border:0;background:#8ea4cf}
+.arena{display:grid;gap:10px;justify-items:center;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.arena canvas{width:min(100%,52svh);aspect-ratio:1;background:var(--tile);border-radius:22px}
+.pads{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.pad{display:grid;gap:2px;min-height:96px;padding:10px;border-radius:18px;border:3px solid var(--c);background:var(--glass);touch-action:none}
+.pad.down{background:var(--c);color:#06101f;scale:.97}
+.pad:disabled{opacity:.6;cursor:not-allowed}
+.pad span{font-size:.8rem}
+.result{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:20px;background:rgba(2,6,16,.7)}
+.result>div{display:grid;gap:10px;width:min(100%,360px);padding:24px;border-radius:22px;background:var(--bg);border:1px solid var(--line);text-align:center;animation:pop .25s ease-out}
+
+/* Arena screens must keep every pad reachable on short phones. */
+.play header .plain{background:rgba(0,0,0,.28)}
+.play:has(.arena){gap:8px;padding-bottom:12px}
+.play:has(.arena) header{margin-top:8px;padding:6px 10px}
+.play:has(.arena) header h1{font-size:1.25rem}
+.arena{gap:8px}
+.arena canvas{width:min(100%,max(200px,calc(100svh - 440px)))}
+.pad{min-height:76px;padding:6px}
+@media (orientation:landscape) and (max-height:520px){
+  .play:has(.arena){max-width:760px}
+  .play:has(.arena) header,.play:has(.arena) .score{display:none}
+  .arena{grid-template-columns:auto 1fr;grid-template-rows:auto auto 1fr;column-gap:14px;padding-top:8px}
+  .arena canvas{grid-column:1;grid-row:1/4;width:calc(100svh - 24px)}
+  .arena .status,.arena .plain,.arena .pads{grid-column:2}
+  .arena .pads{align-self:end}
+}

@@ -1,17 +1,11 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { art } from "./art";
 import { HeroNet, Highlight, MatchAnimation } from "./effects";
 import Palette from "./palette";
-
-const stalls = [
-  { id: "catur", name: "Catur", line: "Sekali skakmat, selesai.", players: "2 pemain",
-    rules: "Satu kemenangan menentukan. Skakmat raja lawan." },
-  { id: "sumo", name: "Sumo", line: "Dorong sampai keluar ring.", players: "2 sampai 4 pemain",
-    rules: "Dorong lawan keluar arena. Duluan 3 poin menang." },
-  { id: "balap", name: "Balapan", line: "Duluan tiga poin, juara.", players: "2 sampai 4 pemain",
-    rules: "Satu ronde bernilai 1 poin. Duluan 3 poin menang." },
-];
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { games } from "../lib/games";
 
 // Tilts a card toward the finger or cursor and moves its highlight there.
 function tilt(e) {
@@ -48,10 +42,9 @@ export default function Market() {
   const [theme, setTheme] = useState("gelap");
   const [moving, setMoving] = useState(true);
   const [name, setName] = useState("");
-  const [open, setOpen] = useState(null);
+  const router = useRouter();
   const [search, setSearch] = useState(false);
   const [section, setSection] = useState("beranda");
-  const dialog = useRef(null);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -78,10 +71,6 @@ export default function Market() {
     return () => { removeEventListener("keydown", onKey); removeEventListener("scroll", onScroll); };
   }, []);
 
-  useEffect(() => {
-    if (open) dialog.current?.showModal();
-  }, [open]);
-
   function toggleTheme() {
     const next = theme === "gelap" ? "terang" : "gelap";
     document.documentElement.dataset.theme = next;
@@ -96,7 +85,7 @@ export default function Market() {
   }
 
   const commands = [
-    ...stalls.map((g) => ({ label: `Buka ${g.name}`, run: () => setOpen(g) })),
+    ...games.map((g) => ({ label: `Main ${g.name}`, run: () => router.push(`/main/${g.id}`) })),
     ...tabs.map((t) => ({ label: `Ke ${t.label}`, run: () => go(t.id) })),
     { label: theme === "gelap" ? "Mode terang" : "Mode gelap", run: toggleTheme },
     { label: moving ? "Jeda efek" : "Jalankan efek", run: toggleMotion },
@@ -130,16 +119,16 @@ export default function Market() {
 
         <section id="game" aria-label="Game">
           <ul className="games">
-            {stalls.map((s) => {
+            {games.map((s) => {
               const Art = art[s.id];
               return (
                 <li key={s.id} className={s.id}>
-                  <button onClick={() => setOpen(s)} onPointerMove={tilt} onPointerLeave={level}>
+                  <Link href={`/main/${s.id}`} onPointerMove={tilt} onPointerLeave={level}>
                     <Art />
                     <span className="name">{s.name}</span>
                     <span className="line">{s.line}</span>
                     <span className="players">{s.players}</span>
-                  </button>
+                  </Link>
                 </li>
               );
             })}
@@ -154,7 +143,7 @@ export default function Market() {
               <dt>Online</dt><dd>Bikin room, bagikan kode, lalu voting game.</dd>
               <dt>Lawan bot</dt><dd>Buat latihan atau saat lagi sendirian.</dd>
             </dl>
-            <p className="note">Ketiganya sedang dibangun.</p>
+            <p className="note">Satu HP dan lawan bot sudah bisa dimainkan. Online belum tersedia.</p>
           </div>
           <MatchAnimation moving={moving} />
         </section>
@@ -173,16 +162,6 @@ export default function Market() {
       </nav>
       <Palette open={search} onClose={() => setSearch(false)} commands={commands} />
 
-      <dialog ref={dialog} onClose={() => setOpen(null)}>
-        {open && (
-          <>
-            <h2>{open.name}</h2>
-            <p>{open.rules}</p>
-            <p>{name ? `${name}, game` : "Game"} ini belum bisa dimainkan. Nanti bisa main di 1 HP, online, atau lawan bot.</p>
-            <button onClick={() => dialog.current.close()}>Tutup</button>
-          </>
-        )}
-      </dialog>
     </>
   );
 }

@@ -50,3 +50,35 @@ function RaceArt() {
 }
 
 export const art = { catur: ChessArt, sumo: SumoArt, balap: RaceArt };
+
+function TicArt() {
+  return (
+    <svg viewBox="0 0 240 180" aria-hidden="true" fill="none" stroke="#fff" strokeLinecap="round">
+      <path d="M95 25v130M145 25v130M50 67h140M50 113h140" strokeOpacity=".35" strokeWidth="6" />
+      <g strokeWidth="9" className="float"><path d="M58 32l22 22M80 32L58 54M109 79l22 22M131 79l-22 22M160 126l22 22M182 126l-22 22" /><circle cx="171" cy="43" r="13" /><circle cx="69" cy="137" r="13" /></g>
+    </svg>
+  );
+}
+
+function FourArt() {
+  return (
+    <svg viewBox="0 0 240 180" aria-hidden="true">
+      {Array.from({ length: 20 }, (_, i) => (
+        <circle key={i} cx={60 + (i % 5) * 30} cy={45 + Math.floor(i / 5) * 30} r="12" fill="#fff" fillOpacity=".18" />
+      ))}
+      <g fill="#fde047" className="float">{[0, 1, 2, 3].map((n) => <circle key={n} cx={60 + n * 30} cy={135 - n * 30} r="12" />)}</g>
+    </svg>
+  );
+}
+
+function OthelloArt() {
+  return (
+    <svg viewBox="0 0 240 180" aria-hidden="true">
+      {[[90, 60, "#fff"], [150, 60, "#04150c"], [90, 120, "#04150c"], [150, 120, "#fff"]].map(([x, y, c]) => (
+        <circle key={`${x}${y}`} cx={x} cy={y} r="27" fill={c} className="flip" />
+      ))}
+    </svg>
+  );
+}
+
+Object.assign(art, { tictactoe: TicArt, empat: FourArt, othello: OthelloArt });
