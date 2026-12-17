@@ -150,8 +150,21 @@ export default function Arena({ kind, names, bot, onEnd }) {
     const size = el.clientWidth, ratio = Math.min(devicePixelRatio || 1, 2);
     el.width = el.height = size * ratio;
 
+    const paused_ = () => pausedRef.current || waiting > 0;
     const fallen = [];
     let input = [];
+    // Physics runs at a fixed 60 Hz; drawing blends the last two steps so 90 and 120 Hz screens stay smooth.
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const turn = (a, b, t) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * t;
+    let before = null;
+    const snapshot = () => (kind === "sumo"
+      ? world.players.map((p) => ({ x: p.x, y: p.y, angle: p.angle }))
+      : world.cars.map((c) => c.s));
+    const blend = (t) => {
+      if (!before) return world;
+      if (kind === "sumo") return { ...world, players: world.players.map((p, i) => ({ ...p, x: lerp(before[i].x, p.x, t), y: lerp(before[i].y, p.y, t), angle: turn(before[i].angle, p.angle, t) })) };
+      return { ...world, cars: world.cars.map((c, i) => ({ ...c, s: lerp(before[i], c.s, t) })) };
+    };
     const tick = (now) => {
       // Long gaps (hidden tab) are clamped so nothing teleports.
       const gap = Math.min((now - previous) / 1000, 0.1);
@@ -161,6 +174,7 @@ export default function Arena({ kind, names, bot, onEnd }) {
         else pool += gap;
         while (pool >= 1 / 60) {
           pool -= 1 / 60;
+          before = snapshot();
           input = names.map((_, i) => (bot && i > 0
             ? (kind === "sumo" ? sumoBot(world, i) && Math.random() < 0.92 : raceBot(world, i))
             : held.current[i]));
@@ -169,8 +183,9 @@ export default function Arena({ kind, names, bot, onEnd }) {
       }
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
       ctx.clearRect(0, 0, size, size);
-      if (kind === "sumo") drawSumo(ctx, size, world, input, fallen);
-      else drawRace(ctx, size, world);
+      const view = blend(paused_() ? 1 : Math.min(1, pool * 60));
+      if (kind === "sumo") drawSumo(ctx, size, view, input, fallen);
+      else drawRace(ctx, size, view);
       if (kind === "race") setLaps((old) => {
         const next = world.cars.map((c) => Math.min(LAPS, Math.floor(c.s / LENGTH) + 1));
         return next.join() === old.join() ? old : next;
