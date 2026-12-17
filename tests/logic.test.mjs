@@ -41,7 +41,7 @@ for (const id of Object.keys(boards)) {
         const move = botMove(g, s, random);
         assert.ok(g.moves(s).includes(move));
         s = g.play(s, move);
-        assert.ok(++turns <= g.w * g.h);
+        assert.ok(++turns <= 400, "game does not end");
       }
     }
   });

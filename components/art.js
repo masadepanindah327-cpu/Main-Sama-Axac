@@ -82,3 +82,42 @@ function OthelloArt() {
 }
 
 Object.assign(art, { tictactoe: TicArt, empat: FourArt, othello: OthelloArt });
+
+// Small board pictures for the grid games. a and b are the two players, o is an empty spot.
+function boardArt(rows, { square = false, shift = 0 } = {}) {
+  return function BoardArt() {
+    const cols = Math.max(...rows.map((r) => r.length));
+    const size = Math.min(150 / rows.length, 200 / (cols + shift * (rows.length - 1)));
+    const width = size * (cols + shift * (rows.length - 1));
+    const left = (240 - width) / 2, top = (180 - size * rows.length) / 2;
+    return (
+      <svg viewBox="0 0 240 180" aria-hidden="true">
+        {rows.flatMap((row, r) => [...row].map((ch, c) => {
+          if (ch === " ") return null;
+          const x = left + (c + shift * r + 0.5) * size, y = top + (r + 0.5) * size;
+          const fill = ch === "a" ? "#38bdf8" : ch === "b" ? "#ff7a1a" : ch === "y" ? "#fde047" : "#fff";
+          const opacity = ch === "o" ? 0.18 : 1;
+          return square
+            ? <rect key={`${r}-${c}`} x={x - size * 0.43} y={y - size * 0.43} width={size * 0.86} height={size * 0.86} rx={size * 0.14} fill={fill} fillOpacity={opacity} />
+            : <circle key={`${r}-${c}`} cx={x} cy={y} r={size * 0.4} fill={fill} fillOpacity={opacity} />;
+        }))}
+      </svg>
+    );
+  };
+}
+
+Object.assign(art, {
+  gomoku: boardArt(["oooooa", "ooooao", "ooband", "obaboo", "oabooo", "aooboo"].map((r) => r.replace(/[nd]/g, "o"))),
+  terbalik: boardArt(["aob", "oao", "boo"]),
+  lima: boardArt(["ooooo", "obbbo", "aaaao", "ooboo", "ooooo"], { square: true }),
+  hex: boardArt(["ooboo", "oboao", "aaaao", "oboob"], { shift: 0.5 }),
+  kotak: boardArt(["y y y y", " a o b ", "y y y y", " o a o ", "y y y y"]),
+  korek: boardArt(["   y", "  y y", " y y y", "y y y y"], { square: true }),
+  cokelat: boardArt(["byyyy", "yyyyy", "yyyoo", "yyyoo"], { square: true }),
+  domino: boardArt(["aaobo", "oooba", "boaao", "boooo"], { square: true }),
+  dam: boardArt(["obobob", "bobobo", "oooooo", "oooooo", "oaoaoa", "aoaoao"], { square: true }),
+  infeksi: boardArt(["aaooo", "aabbo", "obbbo", "ooobb", "ooobb"], { square: true }),
+  terobos: boardArt(["bbobb", "oooao", "obooo", "ooooo", "aaoaa"]),
+  tigabatu: boardArt(["b o o", "     ", "o b o", "     ", "a a a"]),
+  congklak: boardArt([" yyyyyyy ", "a       b", " yyyyyyy "]),
+});

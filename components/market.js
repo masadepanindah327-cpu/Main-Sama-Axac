@@ -140,7 +140,7 @@ export default function Market() {
             <h2>Tiga cara adu</h2>
             <dl>
               <dt>Satu HP</dt><dd>Main bergantian atau berdua di satu layar.</dd>
-              <dt>Online</dt><dd>Bikin room, bagikan kode, lalu voting game.</dd>
+              <dt>Online</dt><dd>Belum tersedia. Nanti bikin room, bagikan kode, lalu voting game.</dd>
               <dt>Lawan bot</dt><dd>Buat latihan atau saat lagi sendirian.</dd>
             </dl>
             <p className="note">Satu HP dan lawan bot sudah bisa dimainkan. Online belum tersedia.</p>
