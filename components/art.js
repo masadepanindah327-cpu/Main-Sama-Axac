@@ -1,3 +1,13 @@
+import { face } from "../lib/cast";
+
+function Face({ who, x, y, size, mood }) {
+  return (
+    <g transform={`translate(${x - size / 2} ${y - size / 2}) scale(${size / 100})`} strokeLinecap="round" strokeLinejoin="round">
+      {face(who, mood).map((p, i) => <path key={i} d={p.d} fill={p.fill || "none"} stroke={p.stroke || "none"} strokeWidth={p.width} />)}
+    </g>
+  );
+}
+
 // All artwork is drawn here in SVG, so there are no stock assets.
 function ChessArt() {
   return (
@@ -23,14 +33,8 @@ function SumoArt() {
     <svg viewBox="0 0 240 180" aria-hidden="true">
       <circle cx="120" cy="90" r="78" fill="none" stroke="#fff" strokeOpacity=".35" strokeWidth="10" />
       <circle cx="120" cy="90" r="78" fill="none" stroke="#fff" strokeWidth="10" strokeDasharray="60 430" className="orbit" pathLength="490" />
-      <g className="push-l">
-        <circle cx="90" cy="90" r="34" fill="#fff" />
-        <path d="M97 78l10 5M97 93h9" stroke="#7c2d12" strokeWidth="5" strokeLinecap="round" />
-      </g>
-      <g className="push-r">
-        <circle cx="152" cy="90" r="30" fill="#2a0f05" />
-        <path d="M144 80l-9 5M144 95h-9" stroke="#fff" strokeWidth="5" strokeLinecap="round" />
-      </g>
+      <g className="push-l"><circle cx="88" cy="100" r="30" fill="#38bdf8" stroke="#0b1730" strokeWidth="3" /><path d="M61 112h54" stroke="#7f1d1d" strokeWidth="10" /><Face who={0} x={88} y={82} size={66} /></g>
+      <g className="push-r"><circle cx="154" cy="100" r="30" fill="#ff7a1a" stroke="#0b1730" strokeWidth="3" /><path d="M127 112h54" stroke="#7f1d1d" strokeWidth="10" /><Face who={1} x={154} y={82} size={66} /></g>
       <path className="clash" d="M121 48v-14M121 132v14M108 52l-7-12M134 52l7-12M108 128l-7 12M134 128l7 12" stroke="#fff" strokeWidth="4" strokeLinecap="round" />
     </svg>
   );
@@ -43,8 +47,9 @@ function RaceArt() {
     <svg viewBox="0 0 210 180" aria-hidden="true">
       <path d={TRACK} fill="none" stroke="#fff" strokeOpacity=".22" strokeWidth="24" />
       <path d={TRACK} fill="none" stroke="#fff" strokeOpacity=".5" strokeWidth="1.5" strokeDasharray="6 8" />
-      <path d={TRACK} fill="none" stroke="#fff" strokeWidth="10" strokeLinecap="round" pathLength="100" strokeDasharray="7 93" className="car" />
-      <path d={TRACK} fill="none" stroke="#052e2b" strokeWidth="10" strokeLinecap="round" pathLength="100" strokeDasharray="7 93" className="car rival" />
+      <path d={TRACK} fill="none" stroke="#38bdf8" strokeWidth="11" strokeLinecap="round" pathLength="100" strokeDasharray="7 93" className="car" />
+      <path d={TRACK} fill="none" stroke="#ff7a1a" strokeWidth="11" strokeLinecap="round" pathLength="100" strokeDasharray="7 93" className="car rival" />
+      <g className="float"><Face who={2} x={74} y={84} size={42} /><Face who={3} x={140} y={84} size={42} /></g>
     </svg>
   );
 }
@@ -84,7 +89,7 @@ function OthelloArt() {
 Object.assign(art, { tictactoe: TicArt, empat: FourArt, othello: OthelloArt });
 
 // Small board pictures for the grid games. a and b are the two players, o is an empty spot.
-function boardArt(rows, { square = false, shift = 0 } = {}) {
+function boardArt(rows, { square = false, shift = 0, heads = false } = {}) {
   return function BoardArt() {
     const cols = Math.max(...rows.map((r) => r.length));
     const size = Math.min(150 / rows.length, 200 / (cols + shift * (rows.length - 1)));
@@ -95,6 +100,7 @@ function boardArt(rows, { square = false, shift = 0 } = {}) {
         {rows.flatMap((row, r) => [...row].map((ch, c) => {
           if (ch === " ") return null;
           const x = left + (c + shift * r + 0.5) * size, y = top + (r + 0.5) * size;
+          if (heads && (ch === "a" || ch === "b")) return <Face key={`${r}-${c}`} who={ch === "a" ? 0 : 1} x={x} y={y} size={size * 1.02} />;
           const fill = ch === "a" ? "#38bdf8" : ch === "b" ? "#ff7a1a" : ch === "y" ? "#fde047" : "#fff";
           const opacity = ch === "o" ? 0.18 : 1;
           return square
@@ -107,17 +113,17 @@ function boardArt(rows, { square = false, shift = 0 } = {}) {
 }
 
 Object.assign(art, {
-  gomoku: boardArt(["oooooa", "ooooao", "ooband", "obaboo", "oabooo", "aooboo"].map((r) => r.replace(/[nd]/g, "o"))),
-  terbalik: boardArt(["aob", "oao", "boo"]),
+  gomoku: boardArt(["oooooa", "ooooao", "ooband", "obaboo", "oabooo", "aooboo"].map((r) => r.replace(/[nd]/g, "o")), { heads: true }),
+  terbalik: boardArt(["aob", "oao", "boo"], { heads: true }),
   lima: boardArt(["ooooo", "obbbo", "aaaao", "ooboo", "ooooo"], { square: true }),
-  hex: boardArt(["ooboo", "oboao", "aaaao", "oboob"], { shift: 0.5 }),
+  hex: boardArt(["ooboo", "oboao", "aaaao", "oboob"], { heads: true, shift: 0.5 }),
   kotak: boardArt(["y y y y", " a o b ", "y y y y", " o a o ", "y y y y"]),
   korek: boardArt(["   y", "  y y", " y y y", "y y y y"], { square: true }),
   cokelat: boardArt(["byyyy", "yyyyy", "yyyoo", "yyyoo"], { square: true }),
   domino: boardArt(["aaobo", "oooba", "boaao", "boooo"], { square: true }),
-  dam: boardArt(["obobob", "bobobo", "oooooo", "oooooo", "oaoaoa", "aoaoao"], { square: true }),
-  infeksi: boardArt(["aaooo", "aabbo", "obbbo", "ooobb", "ooobb"], { square: true }),
-  terobos: boardArt(["bbobb", "oooao", "obooo", "ooooo", "aaoaa"]),
-  tigabatu: boardArt(["b o o", "     ", "o b o", "     ", "a a a"]),
+  dam: boardArt(["obobob", "bobobo", "oooooo", "oooooo", "oaoaoa", "aoaoao"], { heads: true, square: true }),
+  infeksi: boardArt(["aaooo", "aabbo", "obbbo", "ooobb", "ooobb"], { heads: true, square: true }),
+  terobos: boardArt(["bbobb", "oooao", "obooo", "ooooo", "aaoaa"], { heads: true }),
+  tigabatu: boardArt(["b o o", "     ", "o b o", "     ", "a a a"], { heads: true }),
   congklak: boardArt([" yyyyyyy ", "a       b", " yyyyyyy "]),
 });

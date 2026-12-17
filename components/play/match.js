@@ -5,6 +5,7 @@ import { games } from "../../lib/games";
 import Grid from "./grid";
 import ChessBoard from "./chess";
 import Arena from "./arena";
+import { Head } from "../pieces";
 
 export default function Match({ id }) {
   const game = games.find((g) => g.id === id);
@@ -54,6 +55,9 @@ export default function Match({ id }) {
       {!playing ? (
         <section className="setup">
           <p>{game.rules}</p>
+          <ul className="cast" aria-label="Pemeran">
+            {names.map((n, i) => <li key={i}><Head who={i} />{n}</li>)}
+          </ul>
           <fieldset>
             <legend>Lawan siapa?</legend>
             {[["bot", "Lawan bot"], ["local", "Di 1 HP"]].map(([value, label]) => (
@@ -75,7 +79,7 @@ export default function Match({ id }) {
         <>
           {game.target > 1 && (
             <ul className="score" aria-label={`Skor, menang di ${game.target} poin`}>
-              {names.map((n, i) => <li key={i}>{n}<b>{score[i]}</b></li>)}
+              {names.map((n, i) => <li key={i}><Head who={i} />{n}<b>{score[i]}</b></li>)}
             </ul>
           )}
           {game.kind === "board" && <Grid key={round} id={game.id} {...props} />}
@@ -86,6 +90,7 @@ export default function Match({ id }) {
           {ended !== undefined && (
             <div className="result" role="alertdialog" aria-label="Hasil">
               <div>
+                {(champion >= 0 || ended !== null) && <Head who={champion >= 0 ? champion : ended} mood="senang" className="winner" />}
                 <h2>{champion >= 0 ? `${names[champion]} menang!` : ended === null ? "Seri" : `Poin untuk ${names[ended]}`}</h2>
                 {champion >= 0 || (game.target === 1 && ended === null) ? (
                   <>

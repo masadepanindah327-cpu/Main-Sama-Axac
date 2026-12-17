@@ -2,28 +2,90 @@
 import { useEffect, useRef, useState } from "react";
 import { createSumo, stepSumo, sumoBot } from "../../lib/sumo";
 import { createRace, stepRace, raceBot, points, pointAt, LENGTH, LAPS } from "../../lib/race";
+import { CAST, INK, face } from "../../lib/cast";
+import { Head } from "../pieces";
 
-export const COLORS = ["#38bdf8", "#ff7a1a", "#4ade80", "#fde047"];
+const COLORS = CAST.map((c) => c.color);
 const KEYS = ["q", "p", "z", "m"];
 // The track is taller at the top than at the bottom, so it is centred on its real bounds.
 const CENTER_Y = (Math.min(...points.map((p) => p.y)) + Math.max(...points.map((p) => p.y))) / 2;
 
-function drawSumo(ctx, size, s) {
-  const mid = size / 2, unit = size * 0.46;
-  ctx.fillStyle = "#e8c588";
-  ctx.beginPath(); ctx.arc(mid, mid, s.radius * unit, 0, 7); ctx.fill();
-  ctx.strokeStyle = "#fff"; ctx.lineWidth = 5; ctx.stroke();
+const paths = new Map();
+function drawHead(ctx, who, x, y, size, mood) {
+  ctx.save();
+  ctx.translate(x - size / 2, y - size / 2);
+  ctx.scale(size / 100, size / 100);
+  ctx.lineCap = ctx.lineJoin = "round";
+  for (const p of face(who, mood)) {
+    if (!paths.has(p.d)) paths.set(p.d, new Path2D(p.d));
+    const path = paths.get(p.d);
+    if (p.fill) { ctx.fillStyle = p.fill; ctx.fill(path); }
+    if (p.stroke) { ctx.strokeStyle = p.stroke; ctx.lineWidth = p.width; ctx.stroke(path); }
+  }
+  ctx.restore();
+}
+
+const ball = (ctx, x, y, r, color, width = 3) => {
+  ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+  if (width) { ctx.strokeStyle = INK; ctx.lineWidth = width; ctx.stroke(); }
+};
+
+// Wrestler: round body with a belt, two hands reaching where it will charge, and a head.
+function wrestler(ctx, i, x, y, r, angle, pushing, mood) {
+  const reach = pushing ? 1.45 : 1.12;
+  for (const side of [-0.55, 0.55]) ball(ctx, x + Math.cos(angle + side) * r * reach, y + Math.sin(angle + side) * r * reach, r * 0.3, COLORS[i]);
+  ball(ctx, x, y, r, COLORS[i]);
+  ctx.save(); ctx.beginPath(); ctx.arc(x, y, r - 1.5, 0, 7); ctx.clip();
+  ctx.fillStyle = "#7f1d1d"; ctx.fillRect(x - r, y + r * 0.42, r * 2, r * 0.36);
+  ctx.fillStyle = "#fef3c7"; ctx.fillRect(x - r * 0.18, y + r * 0.42, r * 0.36, r * 0.6);
+  ctx.restore();
+  drawHead(ctx, i, x, y - r * 0.28, r * 1.75, mood);
+}
+
+function drawSumo(ctx, size, s, input, fallen) {
+  const mid = size / 2, unit = size * 0.46, R = s.radius * unit;
+  // The ring: clay floor, straw rope around it, and two starting lines.
+  ball(ctx, mid, mid, R, "#e8c588", 0);
+  ctx.strokeStyle = "#f6e2ae"; ctx.lineWidth = 11; ctx.beginPath(); ctx.arc(mid, mid, R, 0, 7); ctx.stroke();
+  ctx.strokeStyle = "#a9762f"; ctx.lineWidth = 9; ctx.setLineDash([5, 8]); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = "#fff8e6";
+  for (const side of [-1, 1]) ctx.fillRect(mid + side * unit * 0.12 - 3, mid - unit * 0.1, 6, unit * 0.2);
+  const r = 0.14 * unit;
   s.players.forEach((p, i) => {
-    if (!p.alive) return;
-    const x = mid + p.x * unit, y = mid + p.y * unit, r = 0.14 * unit;
-    ctx.strokeStyle = "#0b1730"; ctx.lineWidth = 6; ctx.lineCap = "round";
-    ctx.beginPath(); ctx.moveTo(x, y);
-    ctx.lineTo(x + Math.cos(p.angle) * r * 1.8, y + Math.sin(p.angle) * r * 1.8); ctx.stroke();
-    ctx.fillStyle = COLORS[i];
-    ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.lineWidth = 3; ctx.stroke();
-    ctx.fillStyle = "#0b1730"; ctx.font = `700 ${r}px sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.fillText(String(i + 1), x, y);
+    const x = mid + p.x * unit, y = mid + p.y * unit;
+    if (!p.alive) {
+      // Someone pushed out tumbles away for a moment.
+      fallen[i] ??= { t: s.t, x, y };
+      const age = (s.t - fallen[i].t) / 0.6;
+      if (age < 1) {
+        ctx.save(); ctx.translate(fallen[i].x, fallen[i].y); ctx.rotate(age * 8);
+        drawHead(ctx, i, 0, 0, r * 2 * (1 - age), "pusing");
+        ctx.restore();
+      }
+      return;
+    }
+    ball(ctx, x, y + r * 0.35, r * 0.95, "rgba(60,30,0,.22)", 0);
+    if (input[i]) for (const k of [1, 2]) ball(ctx, x - Math.cos(p.angle) * r * (1 + k * 0.45), y - Math.sin(p.angle) * r * (1 + k * 0.45), r * (0.34 - k * 0.08), "rgba(255,248,230,.85)", 0);
+    wrestler(ctx, i, x, y, r, p.angle, input[i], s.winner === i ? "senang" : "biasa");
+    ctx.fillStyle = INK; ctx.beginPath();
+    for (const [a, d] of [[0, 2.15], [0.28, 1.7], [-0.28, 1.7]]) ctx.lineTo(x + Math.cos(p.angle + a) * r * d, y + Math.sin(p.angle + a) * r * d);
+    ctx.fill();
   });
+}
+
+const rect = (ctx, x, y, w, h, r, color) => {
+  ctx.fillStyle = color; ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill();
+};
+
+function car(ctx, i, size, mood) {
+  const L = size * 0.082, W = size * 0.048;
+  for (const x of [-L * 0.34, L * 0.3]) for (const y of [-W * 0.62, W * 0.62]) rect(ctx, x - L * 0.13, y - W * 0.17, L * 0.26, W * 0.34, 2, "#05070d");
+  rect(ctx, -L / 2, -W / 2, L, W, W * 0.4, COLORS[i]);
+  ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
+  rect(ctx, L * 0.14, -W * 0.34, L * 0.17, W * 0.68, 3, "#dbeafe");
+  rect(ctx, -L * 0.55, -W * 0.56, L * 0.12, W * 1.12, 2, INK);
+  rect(ctx, L * 0.4, -W * 0.3, L * 0.07, W * 0.18, 1, "#fff7c2");
+  rect(ctx, L * 0.4, W * 0.12, L * 0.07, W * 0.18, 1, "#fff7c2");
 }
 
 function drawRace(ctx, size, race) {
@@ -34,21 +96,35 @@ function drawRace(ctx, size, race) {
     ctx.beginPath(); points.forEach((p) => ctx.lineTo(...at(p, 0))); ctx.closePath(); ctx.stroke();
     ctx.setLineDash([]);
   };
-  loop(size * 0.13, "#f4f8ff"); loop(size * 0.115, "#2b3a55"); loop(1.5, "#8fa3c8", [8, 10]);
-  // Sharp corners are marked so players know where to brake.
-  ctx.fillStyle = "#ef4444";
-  points.forEach((p, i) => { if (p.safe < 0.65 && i % 4 === 0) { ctx.beginPath(); ctx.arc(...at(p, -size * 0.075), 3, 0, 7); ctx.fill(); } });
-  ctx.fillStyle = "#fff";
-  const [sx, sy] = at(points[0], 0);
-  ctx.fillRect(sx - size * 0.065, sy - 3, size * 0.13, 6);
-  race.cars.forEach((car, i) => {
-    const p = pointAt(car.s), [x, y] = at(p, (i - (count - 1) / 2) * size * 0.027);
-    ctx.save(); ctx.translate(x, y);
-    ctx.rotate(p.angle + (car.spin ? car.spin * 14 : 0));
-    ctx.fillStyle = COLORS[i]; ctx.strokeStyle = "#0b1730"; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.roundRect(-size * 0.028, -size * 0.014, size * 0.056, size * 0.028, 4); ctx.fill(); ctx.stroke();
-    ctx.restore();
+  // Trees and a pond sit inside the loop.
+  ball(ctx, mid + size * 0.04, mid + size * 0.1, size * 0.075, "#38a3c7", 0);
+  for (const [x, y, k] of [[-0.1, -0.02, 1], [0.08, -0.08, 0.8], [-0.08, 0.14, 0.7], [0, -0.2, 0.65]]) {
+    ball(ctx, mid + x * size, mid + y * size + 4, size * 0.04 * k, "rgba(0,0,0,.25)", 0);
+    ball(ctx, mid + x * size, mid + y * size, size * 0.04 * k, "#22a559", 2);
+    ball(ctx, mid + x * size - 3, mid + y * size - 3, size * 0.017 * k, "#4ade80", 0);
+  }
+  loop(size * 0.14, "#f4f8ff"); loop(size * 0.14, "#dc2626", [10, 10]); loop(size * 0.122, "#2b3a55"); loop(1.5, "#8fa3c8", [8, 10]);
+  // Cones mark the sharp corners so players know where to brake.
+  points.forEach((p, i) => {
+    if (p.safe >= 0.65 || i % 6) return;
+    const [x, y] = at(p, -size * 0.085);
+    ctx.fillStyle = "#fb923c"; ctx.beginPath(); ctx.moveTo(x, y - 6); ctx.lineTo(x + 4, y + 3); ctx.lineTo(x - 4, y + 3); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.fillRect(x - 2.5, y - 1, 5, 2);
   });
+  const [sx, sy] = at(points[0], 0), cell = size * 0.0122;
+  for (let k = 0; k < 10; k++) for (let j = 0; j < 2; j++) {
+    ctx.fillStyle = (k + j) % 2 ? "#05070d" : "#fff";
+    ctx.fillRect(sx - cell * 5 + k * cell, sy - cell + j * cell, cell, cell);
+  }
+  const heads = [];
+  race.cars.forEach((c, i) => {
+    const p = pointAt(c.s), [x, y] = at(p, (i - (count - 1) / 2) * size * 0.034);
+    if (c.spin) for (let k = 0; k < 4; k++) ball(ctx, x + Math.cos(k * 1.6 + c.spin * 9) * 12, y + Math.sin(k * 1.6 + c.spin * 9) * 12, 4 + k, "rgba(226,232,240,.6)", 0);
+    ctx.save(); ctx.translate(x, y); ctx.rotate(p.angle + (c.spin ? c.spin * 14 : 0)); car(ctx, i, size); ctx.restore();
+    heads.push([i, x, y, c.spin ? "pusing" : race.winner === i ? "senang" : "biasa"]);
+  });
+  // Drivers stay upright and are drawn last so no car hides another driver.
+  for (const [i, x, y, mood] of heads) drawHead(ctx, i, x, y - 3, size * 0.072, mood);
 }
 
 export default function Arena({ kind, names, bot, onEnd }) {
@@ -74,6 +150,8 @@ export default function Arena({ kind, names, bot, onEnd }) {
     const size = el.clientWidth, ratio = Math.min(devicePixelRatio || 1, 2);
     el.width = el.height = size * ratio;
 
+    const fallen = [];
+    let input = [];
     const tick = (now) => {
       // Long gaps (hidden tab) are clamped so nothing teleports.
       const gap = Math.min((now - previous) / 1000, 0.1);
@@ -83,7 +161,7 @@ export default function Arena({ kind, names, bot, onEnd }) {
         else pool += gap;
         while (pool >= 1 / 60) {
           pool -= 1 / 60;
-          const input = names.map((_, i) => (bot && i > 0
+          input = names.map((_, i) => (bot && i > 0
             ? (kind === "sumo" ? sumoBot(world, i) && Math.random() < 0.92 : raceBot(world, i))
             : held.current[i]));
           (kind === "sumo" ? stepSumo : stepRace)(world, input);
@@ -91,7 +169,8 @@ export default function Arena({ kind, names, bot, onEnd }) {
       }
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
       ctx.clearRect(0, 0, size, size);
-      (kind === "sumo" ? drawSumo : drawRace)(ctx, size, world);
+      if (kind === "sumo") drawSumo(ctx, size, world, input, fallen);
+      else drawRace(ctx, size, world);
       if (kind === "race") setLaps((old) => {
         const next = world.cars.map((c) => Math.min(LAPS, Math.floor(c.s / LENGTH) + 1));
         return next.join() === old.join() ? old : next;
@@ -125,7 +204,7 @@ export default function Arena({ kind, names, bot, onEnd }) {
             onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); hold(i, true); }}
             onPointerUp={() => hold(i, false)} onPointerCancel={() => hold(i, false)} onLostPointerCapture={() => hold(i, false)}
             onContextMenu={(e) => e.preventDefault()}>
-            <strong>{i + 1}. {name}</strong>
+            <strong><Head who={i} mood={down[i] ? "senang" : "biasa"} className="chip" /> {name}</strong>
             <span>{isBot(i) ? "dimainkan bot" : `tahan, atau tombol ${KEYS[i].toUpperCase()}`}</span>
             {kind === "race" && <span>putaran {laps[i]} dari {LAPS}</span>}
           </button>

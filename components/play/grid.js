@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { boards, botMove } from "../../lib/board";
 import { pack, unpack } from "../../lib/more";
+import { Head, Mark, Crown, Match, Chocolate, Seeds } from "../pieces";
 
 export default function Grid({ id, names, bot, onEnd }) {
   const rules = boards[id];
@@ -54,7 +55,7 @@ export default function Grid({ id, names, bot, onEnd }) {
   const status = (
     <p className="status" role="status">
       {result !== null ? "Ronde selesai" : botTurn ? "Bot berpikir" : `Giliran ${names[state.turn]}`}
-      <i className={`chip p${state.turn}`} aria-hidden="true" />
+      <Head who={state.turn} className="chip" />
     </p>
   );
 
@@ -65,13 +66,13 @@ export default function Grid({ id, names, bot, onEnd }) {
         <button key={i} className={`hole p${Math.floor(i / 8)} ${last === i ? "last" : ""}`} disabled={!run} onClick={run}
           style={{ gridRow: i < 7 ? 8 - i : i - 6, gridColumn: i < 7 ? 2 : 1 }}
           aria-label={`Lubang ${(i % 8) + 1} milik ${names[Math.floor(i / 8)]}, ${state.cells[i]} biji`}>
-          {state.cells[i]}
+          <Seeds count={state.cells[i]} /><b>{state.cells[i]}</b>
         </button>
       );
     };
     const barn = (who) => (
       <div className={`barn p${who}`} style={{ gridRow: who === 0 ? 1 : 9 }}>
-        <span>Lumbung {names[who]}</span><b>{state.cells[who * 8 + 7]}</b>
+        <span><Head who={who} className="chip" /> Lumbung {names[who]}</span><b>{state.cells[who * 8 + 7]}</b>
       </div>
     );
     return (
@@ -102,7 +103,7 @@ export default function Grid({ id, names, bot, onEnd }) {
           const r = Math.floor(i / rules.w), c = i % rules.w;
           const who = owner(v);
           if (boxes && r % 2 === c % 2) {
-            return <span key={i} className={r % 2 ? `box ${v === null ? "" : `p${v}`}` : "dot"}>{r % 2 && v !== null ? names[v][0] : ""}</span>;
+            return <span key={i} className={r % 2 ? `box ${v === null ? "" : `p${v}`}` : "dot"}>{r % 2 && v !== null ? <Head who={v} mood="senang" /> : null}</span>;
           }
           const target = picked !== null && moves.includes(pack(picked, i));
           const hint = target || (id === "othello" && run);
@@ -111,17 +112,27 @@ export default function Grid({ id, names, bot, onEnd }) {
             id === "dam" && (r + c) % 2 === 0 && "light", boxes && v !== null && `taken p${v}`,
           ].filter(Boolean).join(" ");
           return (
-            <button key={i} className={classes} disabled={!run} onClick={run} style={id === "hex" ? { "--r": r } : undefined}
+            <button key={i} className={classes} disabled={!run} onClick={run} style={id === "hex" ? { "--r": r } : id === "domino" ? { gridRow: r + 1, gridColumn: c + 1 } : undefined}
               aria-label={`Baris ${r + 1} kolom ${c + 1}${who === null ? "" : `, ${names[who]}`}${v === "ada" ? ", masih ada" : ""}${v > 1 ? " raja" : ""}`}>
-              {v === "ada" && <span className="token">{id === "cokelat" && i === 0 ? "racun" : ""}</span>}
-              {who !== null && !boxes && (
-                <span key={v} className={`piece p${who}`}>
-                  {id === "tictactoe" || id === "terbalik" ? (who ? "O" : "X") : v > 1 ? "R" : ""}
+              {v === "ada" && (id === "korek" ? <Match /> : <Chocolate poison={i === 0} />)}
+              {who !== null && !boxes && id !== "domino" && (
+                <span key={v} className="piece">
+                  {id === "tictactoe" || id === "terbalik" ? <Mark who={who} /> : <Head who={who} mood={result === who ? "senang" : "biasa"} />}
+                  {v > 1 && <Crown />}
                 </span>
               )}
             </button>
           );
         })}
+        {/* Each domino is one tile across its two squares. */}
+        {(state.laid || []).map(({ at, who }) => (
+          <span key={at} className={`bone p${who}`} style={{
+            gridRow: `${Math.floor(at / rules.w) + 1} / span ${who === 0 ? 1 : 2}`,
+            gridColumn: `${(at % rules.w) + 1} / span ${who === 0 ? 2 : 1}`,
+          }}>
+            <Head who={who} /><Head who={who} />
+          </span>
+        ))}
       </div>
     </>
   );
