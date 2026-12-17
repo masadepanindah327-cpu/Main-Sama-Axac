@@ -89,6 +89,12 @@ function OthelloArt() {
 Object.assign(art, { tictactoe: TicArt, empat: FourArt, othello: OthelloArt });
 
 // Small board pictures for the grid games. a and b are the two players, o is an empty spot.
+function Big({ text, color = "#fff", x = 120, y = 118, size = 80 }) {
+  return <text x={x} y={y} fill={color} fontSize={size} textAnchor="middle" fontFamily="Russo One, sans-serif">{text}</text>;
+}
+const scene = (children) => function SceneArt() { return <svg viewBox="0 0 240 180" aria-hidden="true">{children}</svg>; };
+const arrow = (x) => <path key={x} transform={`translate(${x} 68)`} d="M20 0L40 24H28V44H12V24H0Z" fill="#fff" />;
+
 function boardArt(rows, { square = false, shift = 0, heads = false } = {}) {
   return function BoardArt() {
     const cols = Math.max(...rows.map((r) => r.length));
@@ -126,4 +132,27 @@ Object.assign(art, {
   terobos: boardArt(["bbobb", "oooao", "obooo", "ooooo", "aaoaa"], { heads: true }),
   tigabatu: boardArt(["b o o", "     ", "o b o", "     ", "a a a"], { heads: true }),
   congklak: boardArt([" yyyyyyy ", "a       b", " yyyyyyy "]),
+});
+
+Object.assign(art, {
+  lampu: scene(<><circle cx="120" cy="90" r="62" fill="#22c55e" stroke="#fff" strokeWidth="8" className="float" /><circle cx="100" cy="70" r="14" fill="#fff" fillOpacity=".5" /></>),
+  kembar: scene(<><Face who={2} x={74} y={90} size={92} /><Face who={2} x={166} y={90} size={92} /></>),
+  hitung: scene(<Big text="3+4=7" size={56} y={108} />),
+  warna: scene(<><Big text="biru" color="#f87171" y={84} size={58} /><Big text="merah" color="#60a5fa" y={144} size={46} /></>),
+  sepuluh: scene(<><Big text="6" x={68} /><Big text="+" x={120} y={112} size={50} /><Big text="4" x={172} /></>),
+  genap: scene(<Big text="48" y={122} size={96} />),
+  bebek: scene(<><g className="float"><Face who={3} x={60} y={104} size={74} /><Face who={3} x={120} y={70} size={74} /><Face who={3} x={180} y={104} size={74} /></g></>),
+  panah: scene(<g className="float">{[40, 100, 160].map(arrow)}</g>),
+  urut: scene(<><Big text="2" x={60} y={142} size={46} /><Big text="5" x={118} y={112} size={62} /><Big text="9" x={182} y={82} size={78} /></>),
+  vokal: scene(<Big text="A" y={132} size={120} />),
+  besar: scene(<><Big text="72" x={74} y={116} size={70} /><Big text="18" x={176} y={108} size={44} color="#fde047" /></>),
+  ulartangga: scene(<><path d="M62 160L112 22M96 164L146 26M71 135h34M83 103h34M94 72h34M105 44h32" stroke="#fcd34d" strokeWidth="7" strokeLinecap="round" /><path d="M188 30C140 56 216 96 172 120C146 136 172 156 196 152" fill="none" stroke="#fb7185" strokeWidth="13" strokeLinecap="round" /><Face who={0} x={52} y={140} size={48} /></>),
+  serakah: scene(<g className="float">{[[52, 46, [[0, 0], [40, 40], [20, 20]]], [122, 66, [[0, 0], [40, 0], [0, 40], [40, 40], [20, 20]]]].map(([x, y, pips]) => <g key={x} transform={`translate(${x} ${y})`}><rect width="68" height="68" rx="14" fill="#fff" />{pips.map(([a, b]) => <circle key={`${a}${b}`} cx={a + 14} cy={b + 14} r="6" fill="#0b1730" />)}</g>)}</g>),
+  memori: scene(<>{[0, 1, 2].map((i) => <rect key={i} x={28 + i * 66} y="44" width="54" height="86" rx="10" fill="#fff" fillOpacity={i === 1 ? ".3" : "1"} />)}<Face who={1} x={55} y={87} size={46} /><Face who={1} x={187} y={87} size={46} /></>),
+  rebut: boardArt(["xxxoo", "xaxoo", "xxxxx", "ooxbx", "ooxxx"].map((r) => r.replace(/x/g, "o")), { heads: true, square: true }),
+  tabrak: boardArt(["ababa", "babab", "aboab", "babab"], { heads: true, square: true }),
+  kurung: boardArt(["oobo ", "o  oo", "oo o ", " oaoo"], { heads: true, square: true }),
+  jepit: boardArt(["ooooo", "abbao", "ooooo", "aaaaa", "ooooo"], { heads: true }),
+  konane: boardArt(["ababab", "bababa", "abooab", "bababa"], { heads: true }),
+  silang: scene(<g stroke="#fff" strokeWidth="11" strokeLinecap="round" className="float">{[0, 1, 2].map((i) => <path key={i} d={`M${46 + i * 56} ${40 + i * 30}l36 36m0 -36l-36 36`} />)}</g>),
 });

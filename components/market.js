@@ -5,7 +5,7 @@ import { HeroNet, Highlight, MatchAnimation } from "./effects";
 import Palette from "./palette";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { games } from "../lib/games";
+import { games, CATEGORIES, category } from "../lib/games";
 
 // Tilts a card toward the finger or cursor and moves its highlight there.
 function tilt(e) {
@@ -39,6 +39,7 @@ function save(key, value) {
 }
 
 export default function Market() {
+  const [filter, setFilter] = useState("Semua");
   const [theme, setTheme] = useState("gelap");
   const [moving, setMoving] = useState(true);
   const [name, setName] = useState("");
@@ -118,8 +119,15 @@ export default function Market() {
         </section>
 
         <section id="game" aria-label="Game">
+          <div className="filters" role="group" aria-label="Kategori">
+            {CATEGORIES.map((c) => (
+              <button key={c} className={filter === c ? "on" : ""} aria-pressed={filter === c} onClick={() => setFilter(c)}>
+                {c} <span>{c === "Semua" ? games.length : games.filter((g) => category(g) === c).length}</span>
+              </button>
+            ))}
+          </div>
           <ul className="games">
-            {games.map((s) => {
+            {games.filter((g) => filter === "Semua" || category(g) === filter).map((s) => {
               const Art = art[s.id];
               return (
                 <li key={s.id} className={s.id}>

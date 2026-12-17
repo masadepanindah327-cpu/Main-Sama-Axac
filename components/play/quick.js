@@ -1,0 +1,87 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import { createQuick, stepQuick, pressQuick, COLOR_NAMES } from "../../lib/quick";
+import { CAST } from "../../lib/cast";
+import { Head } from "../pieces";
+
+const KEYS = ["q", "p", "z", "m"];
+const INKS = ["#f87171", "#60a5fa", "#4ade80", "#fde047"];
+const LIGHTS = { merah: "#ef4444", kuning: "#facc15", hijau: "#22c55e" };
+const ARROWS = ["atas", "kanan", "bawah", "kiri"];
+
+export function Card({ card }) {
+  if (card.light) return <span className="lamp" style={{ background: LIGHTS[card.light] }}><span>{card.light}</span></span>;
+  if (card.heads) return <span className={`faces n${card.heads.length}`}>{card.heads.map((h, i) => <Head key={i} who={h} />)}</span>;
+  if (card.word !== undefined) return <span className="big" style={{ color: INKS[card.ink] }}>{COLOR_NAMES[card.word]}</span>;
+  if (card.arrows) return (
+    <span className="arrows">{card.arrows.map((a, i) => (
+      <svg key={i} viewBox="0 0 40 40" role="img" aria-label={ARROWS[a]} style={{ rotate: `${a * 90}deg` }}><path d="M20 3L36 22H26V37H14V22H4Z" fill="#fff" /></svg>
+    ))}</span>
+  );
+  if (card.numbers) return <span className="numbers">{card.numbers.map((n, i) => <b key={i}>{n}</b>)}</span>;
+  return <span className="big">{card.text}</span>;
+}
+
+export default function Quick({ id, names, bot, onEnd }) {
+  const world = useRef(null);
+  const [view, setView] = useState({ count: 3, card: null, out: [], winner: undefined });
+  const [paused, setPaused] = useState(false);
+  const pausedRef = useRef(false);
+  pausedRef.current = paused;
+  const isBot = (i) => bot && i > 0;
+
+  function press(i) {
+    const s = world.current;
+    if (s && !pausedRef.current && !isBot(i)) pressQuick(s, i);
+  }
+
+  useEffect(() => {
+    let frame, previous = performance.now(), waiting = 3, ended = false, timer, seen = "";
+    const tick = (now) => {
+      const gap = Math.min((now - previous) / 1000, 0.1);
+      previous = now;
+      if (!pausedRef.current) {
+        if (waiting > 0) {
+          waiting -= gap;
+          if (waiting <= 0) world.current = createQuick(id, names.length);
+        } else stepQuick(world.current, gap, isBot);
+      }
+      const s = world.current;
+      const next = { count: Math.max(0, Math.ceil(waiting)), card: s?.card ?? null, out: s ? s.out.slice() : [], winner: s?.winner };
+      const key = `${next.count} ${next.card?.n} ${next.out} ${next.winner}`;
+      if (key !== seen) { seen = key; setView(next); }
+      if (s && s.winner !== undefined && !ended) { ended = true; timer = setTimeout(() => onEnd(s.winner), 1100); }
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    const key = (e) => {
+      const i = KEYS.indexOf(e.key.toLowerCase());
+      if (i >= 0 && i < names.length && !e.repeat) press(i);
+    };
+    addEventListener("keydown", key);
+    return () => { cancelAnimationFrame(frame); clearTimeout(timer); removeEventListener("keydown", key); };
+  }, []);
+
+  const done = view.winner !== undefined;
+  return (
+    <div className="arena">
+      <p className="status" role="status">
+        {view.count > 0 ? `Siap-siap ${view.count}` : paused ? "Dijeda" : done ? (view.winner === null ? "Tidak ada yang dapat" : `${names[view.winner]} paling cepat`) : "Tekan kalau cocok"}
+      </p>
+      <div className="stage" data-yes={view.card ? String(view.card.yes) : undefined}>
+        {view.card && !paused ? <div key={view.card.n} className="card"><Card card={view.card} /></div> : null}
+      </div>
+      <button className="plain" onClick={() => setPaused(!paused)}>{paused ? "Lanjutkan" : "Jeda"}</button>
+      <div className="pads">
+        {names.map((name, i) => (
+          <button key={i} className={`pad ${view.winner === i ? "down" : ""}`} style={{ "--c": CAST[i].color }}
+            disabled={isBot(i) || view.out[i] || view.count > 0}
+            onPointerDown={() => press(i)} onClick={(e) => e.detail === 0 && press(i)} onContextMenu={(e) => e.preventDefault()}>
+            <strong><Head who={i} mood={view.out[i] ? "pusing" : view.winner === i ? "senang" : "biasa"} className="chip" /> {name}</strong>
+            <span>{view.out[i] ? "salah tekan" : isBot(i) ? "dimainkan bot" : `ketuk, atau tombol ${KEYS[i].toUpperCase()}`}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}

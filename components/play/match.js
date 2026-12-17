@@ -5,6 +5,8 @@ import { games } from "../../lib/games";
 import Grid from "./grid";
 import ChessBoard from "./chess";
 import Arena from "./arena";
+import Quick from "./quick";
+import { Ladder, Pig, Memory } from "./party";
 import { Head } from "../pieces";
 
 export default function Match({ id }) {
@@ -84,6 +86,10 @@ export default function Match({ id }) {
           )}
           {game.kind === "board" && <Grid key={round} id={game.id} {...props} />}
           {game.kind === "chess" && <ChessBoard key={round} {...props} />}
+          {game.kind === "quick" && <Quick key={round} id={game.id} {...props} />}
+          {game.kind === "ladder" && <Ladder key={round} {...props} />}
+          {game.kind === "pig" && <Pig key={round} {...props} />}
+          {game.kind === "memory" && <Memory key={round} {...props} />}
           {(game.kind === "sumo" || game.kind === "race") && <Arena key={round} kind={game.kind} {...props} />}
           <button className="plain" onClick={() => setPlaying(false)}>Berhenti dan ganti mode</button>
 

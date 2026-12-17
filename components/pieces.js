@@ -66,3 +66,20 @@ export function Seeds({ count }) {
     </svg>
   );
 }
+
+// Eight memory pictures: the four characters and four shapes.
+const SHAPES = [
+  ["M50 8L62 37L94 40L70 61L77 92L50 76L23 92L30 61L6 40L38 37Z", "#fde047"],
+  ["M50 90C10 62 4 42 12 28C22 10 44 14 50 30C56 14 78 10 88 28C96 42 90 62 50 90Z", "#f43f5e"],
+  ["M14 86C8 34 40 8 90 12C92 58 66 88 30 82L16 92Z", "#22c55e"],
+  ["M62 8C30 14 16 36 18 56C22 84 56 98 84 76C54 76 40 62 40 42C40 26 48 15 62 8Z", "#a5b4fc"],
+];
+export function Symbol({ n }) {
+  if (n < 4) return <Head who={n} />;
+  const [d, color] = SHAPES[n - 4];
+  return (
+    <svg className="head" viewBox="0 0 100 100" aria-hidden="true">
+      <path d={d} fill={color} stroke={INK} strokeWidth="4" strokeLinejoin="round" />
+    </svg>
+  );
+}

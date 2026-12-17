@@ -3,9 +3,7 @@
 Website mini game buat mabar.
 
 ## Status
-19 game bisa dimainkan (1 HP atau lawan bot): catur, sumo, balapan, tic tac toe, empat sejajar, othello,
-gomoku, tic tac toe terbalik, empat di papan lima, hex, kotak titik, korek api, cokelat beracun,
-domino kunci, dam, infeksi, terobos, tiga batu, congklak.
+39 game bisa dimainkan (1 HP atau lawan bot). Daftarnya ada di `lib/games.js`, dibagi kategori Aksi, Refleks, Santai, dan Papan.
 Mode online belum dibuat.
 
 ## Jalankan

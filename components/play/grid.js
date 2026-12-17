@@ -45,6 +45,7 @@ export default function Grid({ id, names, bot, onEnd }) {
       return move === undefined ? undefined : () => play(move);
     }
     if (moves.includes(i)) return () => play(i);
+    // Removal squares are plain cell numbers, piece moves are packed.
     if (!rules.select) return undefined;
     if (picked !== null && moves.includes(pack(picked, i))) return () => play(pack(picked, i));
     if (moves.some((m) => unpack(m).from === i)) return () => setFrom(i);
@@ -91,6 +92,8 @@ export default function Grid({ id, names, bot, onEnd }) {
   const tally = id === "othello" || id === "infeksi" ? `${names[0]} ${count(0)} koin, ${names[1]} ${count(1)} koin`
     : boxes ? `${names[0]} ${rules.owned(state, 0)} kotak, ${names[1]} ${rules.owned(state, 1)} kotak`
     : id === "hex" ? `${names[0]} kiri ke kanan, ${names[1]} atas ke bawah`
+    : id === "jepit" ? `Jepitan: ${names[0]} ${state.caught[0]}, ${names[1]} ${state.caught[1]} dari 5`
+    : id === "kurung" ? (state.breaking ? "Sekarang hancurkan satu kotak" : "Pindah satu langkah")
     : id === "domino" ? `${names[0]} mendatar, ${names[1]} tegak` : null;
 
   return (
@@ -109,11 +112,12 @@ export default function Grid({ id, names, bot, onEnd }) {
           const hint = target || (id === "othello" && run);
           const classes = [
             last === i && "last", hint && "hint", picked === i && "picked",
-            id === "dam" && (r + c) % 2 === 0 && "light", boxes && v !== null && `taken p${v}`,
+            id === "dam" && (r + c) % 2 === 0 && "light", v === "x" && "blocked", boxes && v !== null && `taken p${v}`,
           ].filter(Boolean).join(" ");
           return (
             <button key={i} className={classes} disabled={!run} onClick={run} style={id === "hex" ? { "--r": r } : id === "domino" ? { gridRow: r + 1, gridColumn: c + 1 } : undefined}
               aria-label={`Baris ${r + 1} kolom ${c + 1}${who === null ? "" : `, ${names[who]}`}${v === "ada" ? ", masih ada" : ""}${v > 1 ? " raja" : ""}`}>
+              {v === "X" && <span className="piece"><Mark who={0} /></span>}
               {v === "ada" && (id === "korek" ? <Match /> : <Chocolate poison={i === 0} />)}
               {who !== null && !boxes && id !== "domino" && (
                 <span key={v} className="piece">

@@ -286,3 +286,68 @@ fieldset input{accent-color:var(--accent);width:18px;height:18px}
 .play:has(.arena) .score li .head{width:30px;height:30px;margin:0}
 .play:has(.arena) .score b{font-size:1.4rem}
 .g-domino .bone .head{flex:1 1 0;width:100%;height:100%;min-width:0;min-height:0}
+
+.lampu{--tile:linear-gradient(155deg,#14532d,#052e16)}
+.kembar{--tile:linear-gradient(155deg,#0369a1,#0c2a44)}
+.hitung{--tile:linear-gradient(155deg,#1e40af,#111c44)}
+.warna{--tile:linear-gradient(155deg,#334155,#0f172a)}
+.sepuluh{--tile:linear-gradient(155deg,#b45309,#431407)}
+.genap{--tile:linear-gradient(155deg,#0f766e,#042f2e)}
+.bebek{--tile:linear-gradient(155deg,#0e7490,#083344)}
+.panah{--tile:linear-gradient(155deg,#9f1239,#4c0519)}
+.urut{--tile:linear-gradient(155deg,#4d7c0f,#1a2e05)}
+.vokal{--tile:linear-gradient(155deg,#c2410c,#431407)}
+.besar{--tile:linear-gradient(155deg,#155e75,#0c1f2c)}
+.ulartangga{--tile:linear-gradient(155deg,#15803d,#052e16)}
+.serakah{--tile:linear-gradient(155deg,#b91c1c,#450a0a)}
+.memori{--tile:linear-gradient(155deg,#1d4ed8,#172554)}
+.rebut{--tile:linear-gradient(155deg,#92400e,#451a03)}
+.tabrak{--tile:linear-gradient(155deg,#be123c,#3f0d1c)}
+.kurung{--tile:linear-gradient(155deg,#475569,#0f172a)}
+.jepit{--tile:linear-gradient(155deg,#78350f,#2b1105)}
+.konane{--tile:linear-gradient(155deg,#0369a1,#082f49)}
+.silang{--tile:linear-gradient(155deg,#991b1b,#2a0a0a)}
+.filters{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 14px;scrollbar-width:none}
+.filters button{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--glass);font-weight:700}
+.filters button.on{background:var(--accent);border-color:var(--accent);color:#1a0b00}
+.filters span{opacity:.7;font-size:.8rem}
+.stage{display:grid;place-items:center;width:100%;height:clamp(180px,calc(100svh - 470px),300px);border-radius:22px;background:var(--tile);color:#fff;overflow:hidden}
+.card{display:grid;place-items:center;width:100%;height:100%;animation:pop .14s ease-out}
+.card .big{font:400 clamp(2.6rem,13vw,4.6rem)/1 "Russo One",sans-serif}
+.lamp{display:grid;place-items:center;width:130px;height:130px;border-radius:50%;border:8px solid #fff}
+.lamp span{color:#06101f;font-weight:700}
+.faces{display:flex;gap:18px}
+.faces .head{width:110px;height:110px}
+.faces.n9{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.faces.n9 .head{width:52px;height:52px}
+.arrows{display:flex;gap:16px}
+.arrows svg{width:72px;height:72px}
+.numbers{display:flex;gap:28px;font:400 3.4rem "Russo One",sans-serif}
+.numbers b{font-weight:400}
+@media (orientation:landscape) and (max-height:520px){
+  .arena .stage{grid-column:1;grid-row:1/4;width:calc(100svh - 24px);height:calc(100svh - 24px)}
+}
+.grid button.blocked{background:repeating-linear-gradient(45deg,rgba(255,255,255,.2) 0 4px,transparent 4px 9px)}
+.g-rebut button,.g-tabrak button,.g-kurung button,.g-konane button,.g-jepit button{padding:2%}
+.g-jepit{gap:2px;padding:6px}
+.ladder{position:relative;display:grid;grid-template:repeat(6,1fr)/repeat(6,1fr);width:min(100%,calc(100svh - 250px),480px);min-width:280px;aspect-ratio:1;margin:0 auto;border-radius:14px;overflow:hidden;border:6px solid #14532d}
+.sq{background:#fef3c7;color:#713f12;font-size:.75rem;font-weight:700;padding:2px 4px}
+.sq.odd{background:#a7d8b0}
+.ladder>svg{position:absolute;inset:0;width:100%;height:100%}
+.pawn{position:absolute;width:10%;height:10%;transition:left .4s,top .4s;margin:0}
+.dice{display:flex;gap:12px;align-items:center;justify-content:center}
+.dice .go{min-width:150px}
+.die{width:64px;height:64px;flex:none}
+.pot{display:grid;justify-items:center;gap:8px;padding:20px;border-radius:22px;background:var(--tile);color:#fff}
+.pot .die{width:96px;height:96px}
+.pot b{display:block;text-align:center;font:400 2.4rem "Russo One",sans-serif}
+.meters{display:grid;gap:8px;list-style:none}
+.meters li{display:flex;align-items:center;gap:10px}
+.meters .head{width:36px;height:36px;flex:none}
+.meters .bar{flex:1;height:14px;border-radius:8px;background:var(--line);overflow:hidden}
+.meters .bar span{display:block;height:100%;transition:width .3s}
+.meters b{min-width:2.4em;text-align:right}
+.memory{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px;border-radius:18px;background:var(--tile)}
+.memory button{aspect-ratio:1;min-width:0;padding:12%;border-radius:12px;border:3px solid rgba(255,255,255,.25);background:rgba(0,0,0,.35)}
+.memory button.up{background:#f8fafc;animation:pop .2s ease-out}
+.dice button:disabled{opacity:.5;cursor:default}
