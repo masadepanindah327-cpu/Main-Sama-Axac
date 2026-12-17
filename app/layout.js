@@ -8,6 +8,8 @@ export const metadata = {
   description: "Mini game buat mabar: catur, sumo, dan balapan.",
 };
 
+export const viewport = { viewportFit: "cover" };
+
 // Runs before paint so the saved theme does not flash.
 const boot = `try{var t=localStorage.getItem("tema");if(t!=="terang"&&t!=="gelap")t=matchMedia("(prefers-color-scheme: light)").matches?"terang":"gelap";document.documentElement.dataset.theme=t;if(localStorage.getItem("gerak")==="off"||matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.dataset.motion="off"}catch(e){}`;
 
