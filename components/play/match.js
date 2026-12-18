@@ -6,6 +6,7 @@ import Grid from "./grid";
 import ChessBoard from "./chess";
 import Arena from "./arena";
 import Quick from "./quick";
+import Tap from "./tap";
 import { Ladder, Pig, Memory } from "./party";
 import { Head } from "../pieces";
 
@@ -87,6 +88,7 @@ export default function Match({ id }) {
           {game.kind === "board" && <Grid key={round} id={game.id} {...props} />}
           {game.kind === "chess" && <ChessBoard key={round} {...props} />}
           {game.kind === "quick" && <Quick key={round} id={game.id} {...props} />}
+          {game.kind === "tap" && <Tap key={round} id={game.id} {...props} />}
           {game.kind === "ladder" && <Ladder key={round} {...props} />}
           {game.kind === "pig" && <Pig key={round} {...props} />}
           {game.kind === "memory" && <Memory key={round} {...props} />}

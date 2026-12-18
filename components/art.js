@@ -156,3 +156,11 @@ Object.assign(art, {
   konane: boardArt(["ababab", "bababa", "abooab", "bababa"], { heads: true }),
   silang: scene(<g stroke="#fff" strokeWidth="11" strokeLinecap="round" className="float">{[0, 1, 2].map((i) => <path key={i} d={`M${46 + i * 56} ${40 + i * 30}l36 36m0 -36l-36 36`} />)}</g>),
 });
+
+Object.assign(art, {
+  ketuk: scene(<g className="float"><circle cx="120" cy="96" r="52" fill="#fff" fillOpacity=".25" /><circle cx="120" cy="96" r="34" fill="#fff" /><path d="M120 22v18M72 40l12 12M168 40l-12 12" stroke="#fff" strokeWidth="7" strokeLinecap="round" /></g>),
+  tarik: scene(<><path d="M40 96H200" stroke="#f4cf8b" strokeWidth="9" strokeLinecap="round" /><circle cx="120" cy="96" r="10" fill="#ef4444" /><Face who={0} x={44} y={96} size={60} /><Face who={1} x={196} y={96} size={60} /></>),
+  balon: scene(<g className="float"><path d="M120 24C84 24 70 56 80 84C88 106 108 116 120 122C132 116 152 106 160 84C170 56 156 24 120 24Z" fill="#ef4444" stroke="#fff" strokeWidth="5" /><path d="M120 122q-10 16 0 40" stroke="#fff" strokeWidth="4" fill="none" /></g>),
+  garis: scene(<><rect x="30" y="80" width="180" height="22" rx="11" fill="#fff" fillOpacity=".25" /><rect x="116" y="68" width="8" height="46" rx="4" fill="#fde047" /><circle cx="86" cy="91" r="14" fill="#fff" className="float" /></>),
+  kilat: scene(<><circle cx="120" cy="90" r="58" fill="#22c55e" stroke="#fff" strokeWidth="8" /><path d="M128 44L96 98h22l-8 38 34-56h-24Z" fill="#fff" className="float" /></>),
+});
