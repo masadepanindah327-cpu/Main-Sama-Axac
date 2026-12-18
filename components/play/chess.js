@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Chess } from "chess.js";
 import { chessBotMove } from "../../lib/chess-bot";
+import { sfx } from "../../lib/sound";
 
 const SHAPES = {
   p: "M22.5 9a6 6 0 014 10.5c4 2 6 5 6 9h-5c0 4 2 6 5 7v3h-20v-3c3-1 5-3 5-7h-5c0-4 2-7 6-9a6 6 0 014-10.5z",
@@ -30,6 +31,7 @@ export default function ChessBoard({ names, bot, onEnd }) {
 
   function move(m) {
     game.move(m);
+    sfx(game.isCheckmate() ? "wrong" : game.inCheck() ? "ding" : "place");
     setFrom(null); setPromo(null); setLast(m.to); setFen(game.fen());
   }
 

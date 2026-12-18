@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { boards, botMove } from "../../lib/board";
+import { sfx } from "../../lib/sound";
 import { pack, unpack } from "../../lib/more";
 import { Head, Mark, Crown, Match, Chocolate, Seeds } from "../pieces";
 
@@ -17,6 +18,7 @@ export default function Grid({ id, names, bot, onEnd }) {
   const picked = state.chain ?? from;
 
   function play(move) {
+    sfx("place");
     setState(rules.play(state, move));
     setLast(unpack(move).to);
     setFrom(null);

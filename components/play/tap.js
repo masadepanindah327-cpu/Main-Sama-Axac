@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { createTap, stepTap, pressTap, barAt, GOAL } from "../../lib/tap";
 import { CAST } from "../../lib/cast";
 import { Head } from "../pieces";
+import { sfx } from "../../lib/sound";
 
 const KEYS = ["q", "p", "z", "m"];
 const HINT = { ketuk: "Ketuk secepatnya", tarik: "Tarik ke sisimu", balon: "Pompa, jangan sampai meletus", garis: "Berhenti di garis tengah", kilat: "Tunggu hijau" };
@@ -38,6 +39,9 @@ export default function Tap({ id, names, bot, onEnd }) {
     return () => { cancelAnimationFrame(frame); clearTimeout(timer); removeEventListener("keydown", key); };
   }, []);
 
+  const outCount = (view.out || []).filter(Boolean).length;
+  useEffect(() => { if (outCount) sfx(id === "balon" ? "pop" : "wrong"); }, [outCount]);
+  useEffect(() => { if (view.winner !== undefined && view.winner !== null && view.count === 0) sfx("ding"); }, [view.winner]);
   const done = view.winner !== undefined && view.count === 0;
   const live = view.count === 0;
   const size = live && id === "balon" ? 0.45 + 0.55 * (view.pumps / view.limit) : 0.45;

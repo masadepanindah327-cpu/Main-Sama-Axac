@@ -2,6 +2,7 @@ import "@fontsource/russo-one/400.css";
 import "@fontsource/chakra-petch/500.css";
 import "@fontsource/chakra-petch/700.css";
 import "./globals.css";
+import { SoundHost } from "../components/sound";
 
 export const metadata = {
   title: "Main Sama Axac",
@@ -19,7 +20,7 @@ export default function RootLayout({ children }) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: boot }} />
       </head>
-      <body>{children}</body>
+      <body>{children}<SoundHost /></body>
     </html>
   );
 }

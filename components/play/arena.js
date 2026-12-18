@@ -4,6 +4,7 @@ import { createSumo, stepSumo, sumoBot } from "../../lib/sumo";
 import { createRace, stepRace, raceBot, points, pointAt, LENGTH, LAPS } from "../../lib/race";
 import { CAST, INK, face } from "../../lib/cast";
 import { Head } from "../pieces";
+import { sfx } from "../../lib/sound";
 
 const COLORS = CAST.map((c) => c.color);
 const KEYS = ["q", "p", "z", "m"];
@@ -55,7 +56,7 @@ function drawSumo(ctx, size, s, input, fallen) {
     const x = mid + p.x * unit, y = mid + p.y * unit;
     if (!p.alive) {
       // Someone pushed out tumbles away for a moment.
-      fallen[i] ??= { t: s.t, x, y };
+      if (!fallen[i]) { fallen[i] = { t: s.t, x, y }; sfx("fall"); }
       const age = (s.t - fallen[i].t) / 0.6;
       if (age < 1) {
         ctx.save(); ctx.translate(fallen[i].x, fallen[i].y); ctx.rotate(age * 8);
@@ -146,7 +147,7 @@ export default function Arena({ kind, names, bot, onEnd }) {
   useEffect(() => {
     const world = kind === "sumo" ? createSumo(names.length) : createRace(names.length);
     const el = canvas.current, ctx = el.getContext("2d");
-    let frame, previous = performance.now(), waiting = 3, pool = 0, ended = false, timer;
+    let lastCount = 3, frame, previous = performance.now(), waiting = 3, pool = 0, ended = false, timer;
     const size = el.clientWidth, ratio = Math.min(devicePixelRatio || 1, 2);
     el.width = el.height = size * ratio;
 
@@ -170,7 +171,12 @@ export default function Arena({ kind, names, bot, onEnd }) {
       const gap = Math.min((now - previous) / 1000, 0.1);
       previous = now;
       if (!pausedRef.current) {
-        if (waiting > 0) { waiting -= gap; setCount(Math.max(0, Math.ceil(waiting))); }
+        if (waiting > 0) {
+          waiting -= gap;
+          const shown = Math.max(0, Math.ceil(waiting));
+          if (shown !== lastCount) { lastCount = shown; sfx(shown ? "tick" : "go"); }
+          setCount(shown);
+        }
         else pool += gap;
         while (pool >= 1 / 60) {
           pool -= 1 / 60;

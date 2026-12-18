@@ -392,3 +392,4 @@ fieldset input{accent-color:var(--accent);width:18px;height:18px}
 .tapstage.kilat[data-go=false]{background:#7f1d1d}
 .tapstage.kilat[data-go=true]{background:#16a34a}
 .signal{font:400 clamp(2rem,10vw,3.4rem)/1 "Russo One",sans-serif}
+.play header .hush{margin-left:auto;min-height:44px;padding:0 12px}

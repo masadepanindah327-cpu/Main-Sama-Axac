@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { createQuick, stepQuick, pressQuick, COLOR_NAMES } from "../../lib/quick";
 import { CAST } from "../../lib/cast";
 import { Head } from "../pieces";
+import { sfx } from "../../lib/sound";
 
 const KEYS = ["q", "p", "z", "m"];
 const INKS = ["#f87171", "#60a5fa", "#4ade80", "#fde047"];
@@ -62,6 +63,9 @@ export default function Quick({ id, names, bot, onEnd }) {
     return () => { cancelAnimationFrame(frame); clearTimeout(timer); removeEventListener("keydown", key); };
   }, []);
 
+  const outCount = (view.out || []).filter(Boolean).length;
+  useEffect(() => { if (outCount) sfx(id === "balon" ? "pop" : "wrong"); }, [outCount]);
+  useEffect(() => { if (view.winner !== undefined && view.winner !== null && view.count === 0) sfx("ding"); }, [view.winner]);
   const done = view.winner !== undefined;
   return (
     <div className="arena">

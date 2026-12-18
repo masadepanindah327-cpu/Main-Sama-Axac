@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import * as party from "../../lib/party";
 import { CAST } from "../../lib/cast";
 import { Head, Symbol } from "../pieces";
+import { sfx } from "../../lib/sound";
 
 function useEnd(winner, onEnd) {
   useEffect(() => {
@@ -36,7 +37,7 @@ const centre = (n) => [place(n).col * 10 + 5, place(n).row * 10 + 5];
 export function Ladder({ names, bot, onEnd }) {
   const [s, setS] = useState(() => party.createLadder(names.length));
   const botTurn = bot && s.turn > 0 && s.winner === undefined;
-  const roll = () => setS((old) => party.rollLadder(old));
+  const roll = () => { sfx("dice"); setS((old) => party.rollLadder(old)); };
   useEffect(() => {
     if (!botTurn) return;
     const timer = setTimeout(roll, 800);
@@ -90,8 +91,8 @@ export function Ladder({ names, bot, onEnd }) {
 export function Pig({ names, bot, onEnd }) {
   const [s, setS] = useState(() => party.createPig(names.length));
   const botTurn = bot && s.turn > 0 && s.winner === undefined;
-  const roll = () => setS((old) => party.rollPig(old));
-  const bank = () => setS(party.bankPig);
+  const roll = () => { sfx("dice"); setS((old) => party.rollPig(old)); };
+  const bank = () => { sfx("ding"); setS(party.bankPig); };
   useEffect(() => {
     if (!botTurn) return;
     const timer = setTimeout(party.pigBotRolls(s) ? roll : bank, 800);

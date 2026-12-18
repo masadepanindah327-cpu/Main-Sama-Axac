@@ -5,6 +5,7 @@ import { HeroNet, Highlight, MatchAnimation } from "./effects";
 import Palette from "./palette";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { SoundToggle } from "./sound";
 import { games, CATEGORIES, category } from "../lib/games";
 
 // Tilts a card toward the finger or cursor and moves its highlight there.
@@ -103,6 +104,7 @@ export default function Market() {
         </nav>
         <button onClick={toggleTheme}>{theme === "gelap" ? "Terang" : "Gelap"}</button>
         <button onClick={toggleMotion}>{moving ? "Jeda efek" : "Jalankan efek"}</button>
+        <SoundToggle short />
       </header>
       <main>
         <section className="hero" id="beranda">

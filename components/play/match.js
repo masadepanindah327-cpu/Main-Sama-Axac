@@ -6,6 +6,8 @@ import Grid from "./grid";
 import ChessBoard from "./chess";
 import Arena from "./arena";
 import Quick from "./quick";
+import { SoundToggle } from "../sound";
+import { sfx } from "../../lib/sound";
 import Tap from "./tap";
 import { Ladder, Pig, Memory } from "./party";
 import { Head } from "../pieces";
@@ -29,7 +31,14 @@ export default function Match({ id }) {
     i === 0 ? me : bot ? (count > 2 ? `Bot ${i}` : "Bot") : `Pemain ${i + 1}`);
   const champion = score.findIndex((s) => s >= game.target);
 
+  useEffect(() => {
+    if (ended === undefined) return;
+    // A match win gets the fanfare, a single point a short jingle, a draw a soft double note.
+    sfx(champion >= 0 ? "win" : ended === null ? "draw" : "point");
+  }, [ended]);
+
   function start() {
+    sfx("go");
     setScore(Array(count).fill(0));
     setEnded(undefined);
     setRound((r) => r + 1);
@@ -53,6 +62,7 @@ export default function Match({ id }) {
       <header>
         <Link className="plain" href="/#game">Kembali</Link>
         <h1>{game.name}</h1>
+        <SoundToggle short className="plain hush" />
       </header>
 
       {!playing ? (
