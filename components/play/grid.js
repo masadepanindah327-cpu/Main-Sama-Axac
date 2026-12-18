@@ -120,7 +120,7 @@ export default function Grid({ id, names, bot, onEnd }) {
             <button key={i} className={classes} disabled={!run} onClick={run} style={id === "hex" ? { "--r": r } : id === "domino" ? { gridRow: r + 1, gridColumn: c + 1 } : undefined}
               aria-label={`Baris ${r + 1} kolom ${c + 1}${who === null ? "" : `, ${names[who]}`}${v === "ada" ? ", masih ada" : ""}${v > 1 ? " raja" : ""}`}>
               {v === "X" && <span className="piece"><Mark who={0} /></span>}
-              {v === "ada" && (id === "korek" ? <Match /> : <Chocolate poison={i === 0} />)}
+              {v === "ada" && (id === "korek" ? <Match /> : id === "tumpuk" ? <span className="stone" /> : <Chocolate poison={i === 0} />)}
               {who !== null && !boxes && id !== "domino" && (
                 <span key={v} className="piece">
                   {id === "tictactoe" || id === "terbalik" ? <Mark who={who} /> : <Head who={who} mood={result === who ? "senang" : "biasa"} />}

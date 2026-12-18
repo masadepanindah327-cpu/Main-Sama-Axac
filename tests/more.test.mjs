@@ -96,3 +96,11 @@ test("human move lists include every bot move", () => {
     for (const m of g.moves(s)) assert.ok(g.legal(s).includes(m), id);
   }
 });
+
+test("stones: taking the last stone wins", () => {
+  const g = more.tumpuk, s = g.init();
+  assert.equal(s.cells.filter((v) => v === "ada").length, 12);
+  const one = { cells: s.cells.map(() => null), turn: 0 };
+  one.cells[0] = "ada";
+  assert.equal(g.result(g.play(one, 0)), 0);
+});

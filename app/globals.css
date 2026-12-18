@@ -393,3 +393,34 @@ fieldset input{accent-color:var(--accent);width:18px;height:18px}
 .tapstage.kilat[data-go=true]{background:#16a34a}
 .signal{font:400 clamp(2rem,10vw,3.4rem)/1 "Russo One",sans-serif}
 .play header .hush{margin-left:auto;min-height:44px;padding:0 12px}
+.stone{display:block;width:84%;height:84%;margin:auto;border-radius:44% 56% 50% 50%/55% 45% 55% 45%;background:radial-gradient(circle at 35% 30%,#d6d3d1,#78716c 70%);box-shadow:inset 0 -4px 0 rgba(0,0,0,.25),0 2px 0 rgba(0,0,0,.35)}
+.g-tumpuk button{background:rgba(0,0,0,.2);padding:3px}
+.g-enam button,.g-gomoku7 button,.g-terbalik5 button{padding:3%}
+.g-terbalik5 button{padding:5%}
+.g-enam,.g-gomoku7{gap:3px}
+.kecil{--tile:linear-gradient(155deg,#155e75,#0c1f2c)}
+.tigasama{--tile:linear-gradient(155deg,#0369a1,#0c2a44)}
+.kurang{--tile:linear-gradient(155deg,#9f1239,#4c0519)}
+.kali{--tile:linear-gradient(155deg,#4d7c0f,#1a2e05)}
+.ganjil{--tile:linear-gradient(155deg,#b45309,#431407)}
+.lima5{--tile:linear-gradient(155deg,#0f766e,#042f2e)}
+.hurufsama{--tile:linear-gradient(155deg,#c2410c,#431407)}
+.kodok{--tile:linear-gradient(155deg,#15803d,#052e16)}
+.konsonan{--tile:linear-gradient(155deg,#334155,#0f172a)}
+.panahatas{--tile:linear-gradient(155deg,#be123c,#3f0d1c)}
+.tengah{--tile:linear-gradient(155deg,#1d4ed8,#172554)}
+.angkakembar{--tile:linear-gradient(155deg,#a21caf,#3b0764)}
+.tumpuk{--tile:linear-gradient(155deg,#57534e,#1c1917)}
+.enam{--tile:linear-gradient(155deg,#1d4ed8,#172554)}
+.terbalik5{--tile:linear-gradient(155deg,#be123c,#3f0d1c)}
+.gomoku7{--tile:linear-gradient(155deg,#92400e,#451a03)}
+.card .big{font-size:clamp(2rem,10.5vw,4.2rem);max-width:100%;white-space:nowrap}
+.arena{grid-template-columns:minmax(0,1fr)}
+.card .big{font-size:clamp(1.8rem,9.5vw,4.2rem)}
+@media (orientation:landscape) and (max-height:520px){.arena{grid-template-columns:auto minmax(0,1fr)}}
+.play header{flex-wrap:wrap}
+.play header h1{flex:1 1 8ch;min-width:0;overflow-wrap:anywhere}
+.play header .hush{flex:none}
+.faces{max-width:100%}
+.faces:not(.n9) .head{width:min(110px,26vw);height:min(110px,26vw)}
+.faces.n9 .head{width:min(52px,14vw);height:min(52px,14vw)}

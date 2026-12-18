@@ -164,3 +164,22 @@ Object.assign(art, {
   garis: scene(<><rect x="30" y="80" width="180" height="22" rx="11" fill="#fff" fillOpacity=".25" /><rect x="116" y="68" width="8" height="46" rx="4" fill="#fde047" /><circle cx="86" cy="91" r="14" fill="#fff" className="float" /></>),
   kilat: scene(<><circle cx="120" cy="90" r="58" fill="#22c55e" stroke="#fff" strokeWidth="8" /><path d="M128 44L96 98h22l-8 38 34-56h-24Z" fill="#fff" className="float" /></>),
 });
+
+Object.assign(art, {
+  kecil: scene(<><Big text="18" x={74} y={116} size={44} color="#fde047" /><Big text="72" x={176} y={116} size={70} /></>),
+  tigasama: scene(<g className="float"><Face who={1} x={54} y={92} size={64} /><Face who={1} x={120} y={92} size={64} /><Face who={1} x={186} y={92} size={64} /></g>),
+  kurang: scene(<Big text="9-4=5" size={56} y={108} />),
+  kali: scene(<Big text="3×4=12" size={52} y={108} />),
+  ganjil: scene(<Big text="37" y={122} size={96} />),
+  lima5: scene(<Big text="45" y={122} size={96} />),
+  hurufsama: scene(<><Big text="K" x={70} y={120} size={90} /><Big text="K" x={170} y={120} size={90} color="#fde047" /></>),
+  kodok: scene(<><Face who={0} x={56} y={56} size={46} /><Face who={1} x={120} y={56} size={46} /><Face who={3} x={184} y={56} size={46} /><Face who={3} x={56} y={124} size={46} /><g className="float"><Face who={2} x={120} y={124} size={54} /></g><Face who={0} x={184} y={124} size={46} /></>),
+  konsonan: scene(<Big text="K" y={132} size={120} />),
+  panahatas: scene(<g className="float"><path d="M120 24L164 84H138V140H102V84H76Z" fill="#fff" /></g>),
+  tengah: scene(<><Big text="12" x={50} y={130} size={40} /><Big text="87" x={120} y={104} size={74} color="#fde047" /><Big text="31" x={192} y={130} size={40} /></>),
+  angkakembar: scene(<><Big text="7" x={74} y={128} size={100} /><Big text="7" x={168} y={128} size={100} color="#fde047" /></>),
+  tumpuk: boardArt(["yyy  ", "yyyy ", "yyyyy"], { square: true }),
+  enam: boardArt(["ooooao", "oobaoo", "ooabao", "oobbao", "ooaooo", "ooooob"], { heads: true, square: true }),
+  terbalik5: boardArt(["aobob", "obaoo", "oaoao", "ooboo", "booao"], { heads: true, square: true }),
+  gomoku7: boardArt(["ooooooo", "ooaoooo", "oobaooo", "ooobaoo", "oooobao", "ooooooo"], { heads: true }),
+});

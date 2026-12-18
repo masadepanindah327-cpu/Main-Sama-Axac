@@ -10,6 +10,18 @@ const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
 // Independent check of what each card really shows.
 const truth = {
+  kecil: (c) => c.numbers[0] < c.numbers[1],
+  tigasama: (c) => new Set(c.heads).size === 1,
+  kurang: (c) => { const [a, b, x] = c.text.match(/\d+/g).map(Number); return a - b === x; },
+  kali: (c) => { const [a, b, x] = c.text.match(/\d+/g).map(Number); return a * b === x; },
+  ganjil: (c) => +c.text % 2 === 1,
+  lima5: (c) => +c.text % 5 === 0,
+  hurufsama: (c) => c.text[0] === c.text[2],
+  kodok: (c) => c.heads.includes(2),
+  konsonan: (c) => !"AIUEO".includes(c.text),
+  panahatas: (c) => c.arrows.includes(0),
+  tengah: (c) => c.numbers[1] > c.numbers[0] && c.numbers[1] > c.numbers[2],
+  angkakembar: (c) => c.numbers[0] === c.numbers[1],
   lampu: (c) => c.light === "hijau",
   kembar: (c) => c.heads[0] === c.heads[1],
   hitung: (c) => { const [a, b, sum] = c.text.match(/\d+/g).map(Number); return a + b === sum; },
