@@ -121,6 +121,7 @@ export default function Market() {
         <nav aria-label="Menu atas">
           <a href="#game">Game</a>
           <a href="#cara">Cara main</a>
+          <Link href="/online">Online</Link>
           <button onClick={() => setSearch(true)}>Cari <kbd>Ctrl K</kbd></button>
         </nav>
         <button onClick={toggleTheme}>{theme === "gelap" ? "Terang" : "Gelap"}</button>
@@ -135,6 +136,7 @@ export default function Market() {
             <p>Satu link, ajak temanmu, adu siapa paling jago.</p>
             <div className="cta">
               <button className="go" onClick={() => router.push(`/main/${games[Math.floor(Math.random() * games.length)].id}`)}>Main acak</button>
+              <Link className="plain" href="/online">Main online</Link>
               <a className="plain" href="#game">Pilih sendiri</a>
             </div>
             <label className="player">
@@ -175,10 +177,10 @@ export default function Market() {
             <h2>Tiga cara adu</h2>
             <dl>
               <dt>Satu HP</dt><dd>Main bergantian atau berdua di satu layar.</dd>
-              <dt>Online</dt><dd>Belum tersedia. Nanti bikin room, bagikan kode, lalu voting game.</dd>
+              <dt>Online</dt><dd>Buat room, bagikan kode, lalu voting game. Baru game papan dan catur untuk 2 pemain.</dd>
               <dt>Lawan bot</dt><dd>Buat latihan atau saat lagi sendirian.</dd>
             </dl>
-            <p className="note">Satu HP dan lawan bot sudah bisa dimainkan. Online belum tersedia.</p>
+            <p className="note">Satu HP, lawan bot, dan online (game papan) sudah bisa dimainkan.</p>
           </div>
           <MatchAnimation moving={moving} />
         </section>

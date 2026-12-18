@@ -29,7 +29,7 @@ function Tray({ pieces, label }) {
   );
 }
 
-export default function ChessBoard({ names, bot, onEnd }) {
+export default function ChessBoard({ names, bot, onEnd, net, round = 0 }) {
   const game = useRef(new Chess()).current;
   const [fen, setFen] = useState(game.fen());
   const [from, setFrom] = useState(null);
@@ -39,16 +39,28 @@ export default function ChessBoard({ names, bot, onEnd }) {
   const [taken, setTaken] = useState([]);
   const turn = game.turn() === "w" ? 0 : 1;
   const over = game.isGameOver();
-  const botTurn = bot && turn === 1 && !over;
+  const botTurn = bot && !net && turn === 1 && !over;
+  const waiting = net && turn !== net.slot && !over;
   const moves = from ? game.moves({ square: from, verbose: true }) : [];
 
-  function move(m) {
+  function move(m, remote = false) {
+    if (net && !remote) net.send({ from: m.from, to: m.to, promotion: m.promotion });
     const done = game.move(m);
     if (done.captured) setTaken((t) => [...t, { type: done.captured, color: done.color === "w" ? "b" : "w" }]);
     setOrigin(m.from);
     sfx(game.isCheckmate() ? "wrong" : game.inCheck() ? "ding" : "place");
     setFrom(null); setPromo(null); setLast(m.to); setFen(game.fen());
   }
+
+  useEffect(() => {
+    if (!net) return;
+    return net.listen(round, (m) => {
+      if (game.isGameOver() || (game.turn() === "w" ? 0 : 1) === net.slot) return;
+      let found = null;
+      try { found = game.moves({ verbose: true }).find((x) => x.from === m.from && x.to === m.to && (x.promotion || "") === (m.promotion || "")); } catch {}
+      if (found) move(found, true);
+    });
+  }, [net, round]);
 
   useEffect(() => {
     if (!botTurn) return;
@@ -70,7 +82,7 @@ export default function ChessBoard({ names, bot, onEnd }) {
   }
 
   const status = game.isCheckmate() ? `Skakmat! ${names[1 - turn]} menang` : over ? "Remis"
-    : botTurn ? "Bot berpikir" : `${game.inCheck() ? "Skak! " : ""}Giliran ${names[turn]} (${turn ? "hitam" : "putih"})`;
+    : botTurn ? "Bot berpikir" : waiting ? `Menunggu ${names[turn]}` : `${game.inCheck() ? "Skak! " : ""}Giliran ${names[turn]} (${turn ? "hitam" : "putih"})`;
 
   return (
     <>
@@ -81,7 +93,7 @@ export default function ChessBoard({ names, bot, onEnd }) {
           const square = "abcdefgh"[c] + (8 - r);
           const can = moves.some((m) => m.to === square);
           return (
-            <button key={square} disabled={botTurn || over} onClick={() => tap(square)}
+            <button key={square} disabled={botTurn || waiting || over} onClick={() => tap(square)}
               className={`${(r + c) % 2 ? "dark" : "light"} ${from === square ? "picked" : ""} ${can ? "hint" : ""} ${last === square || origin === square ? "last" : ""} ${can && p ? "take" : ""}`}
               aria-label={`${square}${p ? ` ${NAMES[p.type]} ${p.color === "w" ? "putih" : "hitam"}` : ""}`}>
               {p && <Piece type={p.type} color={p.color} />}

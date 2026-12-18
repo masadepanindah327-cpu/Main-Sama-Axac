@@ -5,20 +5,36 @@ import { sfx } from "../../lib/sound";
 import { pack, unpack } from "../../lib/more";
 import { Head, Mark, Crown, Match, Chocolate, Seeds } from "../pieces";
 
-export default function Grid({ id, names, bot, onEnd }) {
+export default function Grid({ id, names, bot, onEnd, net, round = 0 }) {
   const rules = boards[id];
   const [state, setState] = useState(rules.init);
   const [last, setLast] = useState(null);
   const [from, setFrom] = useState(null);
   const [trail, setTrail] = useState(null);
   const result = rules.result(state);
-  const botTurn = bot && state.turn === 1 && result === null;
-  const moves = result === null && !botTurn ? (rules.legal || rules.moves)(state) : [];
+  const botTurn = bot && !net && state.turn === 1 && result === null;
+  const waiting = net && state.turn !== net.slot && result === null;
+  const moves = result === null && !botTurn && !waiting ? (rules.legal || rules.moves)(state) : [];
   const owner = rules.owner || ((v) => (v === 0 || v === 1 ? v : null));
   // A multiple jump in checkers must continue with the same piece.
   const picked = state.chain ?? from;
 
+  // Apply a move that came from the other phone, only if the rules allow it right now.
+  useEffect(() => {
+    if (!net) return;
+    return net.listen(round, (move) => setState((s) => {
+      if (rules.result(s) !== null || s.turn === net.slot) return s;
+      if (!(rules.legal || rules.moves)(s).includes(move)) return s;
+      sfx("place");
+      const u = unpack(move);
+      setLast(u.to);
+      setTrail(rules.select && u.from >= 0 && u.from !== u.to ? { ...u, n: Date.now() } : null);
+      return rules.play(s, move);
+    }));
+  }, [net, round]);
+
   function play(move) {
+    net?.send(move);
     sfx("place");
     setState(rules.play(state, move));
     const u = unpack(move);
@@ -61,7 +77,7 @@ export default function Grid({ id, names, bot, onEnd }) {
   const count = (who) => state.cells.filter((v) => v === who).length;
   const status = (
     <p className="status" role="status">
-      {result !== null ? "Ronde selesai" : botTurn ? "Bot berpikir" : `Giliran ${names[state.turn]}`}
+      {result !== null ? "Ronde selesai" : botTurn ? "Bot berpikir" : waiting ? `Menunggu ${names[state.turn]}` : `Giliran ${names[state.turn]}`}
       <Head who={state.turn} className="chip" />
     </p>
   );

@@ -470,3 +470,15 @@ fieldset input{accent-color:var(--accent);width:18px;height:18px}
 .stage[data-flash=bad]{animation:flashR .5s,sway .35s}
 .burst{position:absolute;inset:auto 0 8px;text-align:center;font-size:1.6rem;color:#86efac;animation:pop .35s cubic-bezier(.3,1.5,.5,1);pointer-events:none}
 @media (prefers-reduced-motion:reduce){.stage[data-flash]{animation:none}.burst{animation:none}}
+
+/* Online lobby */
+.code{display:grid;gap:6px;justify-items:start;padding:16px;border-radius:18px;background:var(--glass);border:1px solid var(--line)}
+.code strong{font-size:2.6rem;letter-spacing:.18em;font-variant-numeric:tabular-nums;color:var(--accent)}
+.join{display:grid;gap:10px}
+.votes{display:flex;flex-wrap:wrap;gap:8px}
+.vote{min-height:48px;padding:0 14px;border-radius:12px;border:2px solid var(--line);background:var(--glass);font-weight:700;display:inline-flex;align-items:center;gap:8px;cursor:pointer;color:inherit}
+.vote.mine{border-color:var(--accent)}
+.vote b{display:grid;place-items:center;min-width:22px;height:22px;border-radius:11px;background:var(--accent);color:#1c0b00;font-size:.8rem}
+.oops{margin:0;padding:10px 14px;border-radius:12px;border:1px solid #ef4444;color:inherit;background:rgba(239,68,68,.12)}
+.wait{opacity:.6}
+.lobby input{min-height:48px}

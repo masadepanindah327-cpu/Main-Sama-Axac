@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { games } from "../../lib/games";
 import Grid from "./grid";
@@ -13,6 +14,8 @@ import { Ladder, Pig, Memory } from "./party";
 import { Head } from "../pieces";
 import { LEVELS, getLevel, setLevel } from "../../lib/level";
 import { readStats, record } from "../../lib/stats";
+import { onlineGames } from "../../lib/games";
+import { openNet, readSeat, clearSeat, roomState, hostSet, leaveRoom } from "../../lib/online";
 
 const HOW = {
   chess: ["Ketuk bidak sendiri, titik hijau muncul.", "Ketuk titik untuk jalan.", "Skak mat raja lawan untuk menang."],
@@ -47,13 +50,47 @@ export default function Match({ id }) {
   const [score, setScore] = useState([]);
   const [round, setRound] = useState(0);
   const [ended, setEnded] = useState(undefined);
+  const router = useRouter();
+  // Online: this device's seat, the other phone's name, and the live channel.
+  const [seat, setSeat] = useState(null);
+  const [roomNames, setRoomNames] = useState(null);
+  const [net, setNet] = useState(null);
+  const [gone, setGone] = useState(false);
+
+  useEffect(() => {
+    if (new URLSearchParams(location.search).get("online") !== "1") return;
+    const mine = readSeat();
+    if (!mine || !onlineGames.some((g) => g.id === id)) return;
+    setSeat(mine);
+    const link = openNet(mine);
+    setNet(link);
+    return () => link.close();
+  }, [id]);
+
+  useEffect(() => {
+    if (!seat) return;
+    let stop = false;
+    const look = async () => {
+      try {
+        const state = await roomState(seat.code);
+        if (stop) return;
+        if (!state || state.players.length < 2) { setGone(true); return; }
+        setRoomNames(state.players.map((p) => p.name));
+        if (state.status === "lobby") router.push("/online");
+      } catch {}
+    };
+    look();
+    const timer = setInterval(look, 2500);
+    return () => { stop = true; clearInterval(timer); };
+  }, [seat]);
 
   useEffect(() => {
     try { setMe(localStorage.getItem("nama")?.trim() || "Pemain 1"); } catch {}
   }, []);
 
-  const bot = mode === "bot";
-  const names = Array.from({ length: count }, (_, i) =>
+  const online = !!seat;
+  const bot = mode === "bot" && !online;
+  const names = online && roomNames ? roomNames.slice(0, 2) : Array.from({ length: count }, (_, i) =>
     i === 0 ? me : bot ? (count > 2 ? `Bot ${i}` : "Bot") : `Pemain ${i + 1}`);
   const champion = score.findIndex((s) => s >= game.target);
 
@@ -90,7 +127,22 @@ export default function Match({ id }) {
     setRound((r) => r + 1);
   }
 
-  const props = { names, bot, onEnd: finish };
+  const props = { names, bot, onEnd: finish, net, round };
+
+  // Online matches start by themselves once both names are known and the channel is open.
+  useEffect(() => {
+    if (online && net && roomNames && !playing) { setCount(2); start(); }
+  }, [online, net, roomNames]);
+
+  // After a round that is not the last, both phones move on together.
+  useEffect(() => {
+    if (!online || ended === undefined || champion >= 0 || (game.target === 1 && ended === null)) return;
+    const timer = setTimeout(next, 2200);
+    return () => clearTimeout(timer);
+  }, [online, ended]);
+
+  async function backToLobby() { await hostSet(seat.token, "lobby"); router.push("/online"); }
+  async function leave() { await leaveRoom(seat.token); clearSeat(); router.push("/online"); }
 
   return (
     <main className={`play ${game.id}`}>
@@ -100,7 +152,16 @@ export default function Match({ id }) {
         <SoundToggle short className="plain hush" />
       </header>
 
-      {!playing ? (
+      {online && gone && (
+        <div className="result" role="alertdialog" aria-label="Lawan keluar">
+          <div>
+            <h2>Lawanmu keluar</h2>
+            <p>Room ditutup atau lawan terputus.</p>
+            <button className="go" autoFocus onClick={leave}>Kembali ke lobby</button>
+          </div>
+        </div>
+      )}
+      {!playing ? (online ? <section className="setup" aria-busy="true"><p>Menyiapkan pertandingan online...</p></section> : (
         <section className="setup">
           <p>{game.rules}</p>
           {stat && (
@@ -138,9 +199,9 @@ export default function Match({ id }) {
             </fieldset>
           )}
           <button className="go" onClick={start}>Mulai main</button>
-          <p className="note">Mode online belum tersedia.</p>
+          <p className="note">Mau lawan temanmu di HP lain? <Link href="/online">Main online</Link></p>
         </section>
-      ) : (
+      )) : (
         <>
           {champion >= 0 && <Confetti />}
           {game.target > 1 && (
@@ -156,14 +217,20 @@ export default function Match({ id }) {
           {game.kind === "pig" && <Pig key={round} {...props} />}
           {game.kind === "memory" && <Memory key={round} {...props} />}
           {(game.kind === "sumo" || game.kind === "race") && <Arena key={round} kind={game.kind} {...props} />}
-          <button className="plain" onClick={() => setPlaying(false)}>Berhenti dan ganti mode</button>
+          {online ? <button className="plain" onClick={leave}>Keluar dari room</button> : <button className="plain" onClick={() => setPlaying(false)}>Berhenti dan ganti mode</button>}
 
           {ended !== undefined && (
             <div className="result" role="alertdialog" aria-label="Hasil">
               <div>
                 {(champion >= 0 || ended !== null) && <Head who={champion >= 0 ? champion : ended} mood="senang" className="winner" />}
                 <h2>{champion >= 0 ? `${names[champion]} menang!` : ended === null ? "Seri" : `Poin untuk ${names[ended]}`}</h2>
-                {champion >= 0 || (game.target === 1 && ended === null) ? (
+                {online ? (
+                  champion >= 0 || (game.target === 1 && ended === null) ? (
+                    seat.slot === 0
+                      ? <button className="go" autoFocus onClick={backToLobby}>Pilih game lagi</button>
+                      : <p>Menunggu host memilih game berikutnya.</p>
+                  ) : <p>Ronde berikutnya sebentar lagi...</p>
+                ) : champion >= 0 || (game.target === 1 && ended === null) ? (
                   <>
                     <button className="go" autoFocus onClick={start}>Main lagi</button>
                     <Link className="plain" href="/#game">Pilih permainan</Link>
