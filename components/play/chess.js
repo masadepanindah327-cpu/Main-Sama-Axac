@@ -18,19 +18,34 @@ const Piece = ({ type, color }) => (
   <svg viewBox="0 0 45 45" aria-hidden="true" className={`man ${color}`}><path d={SHAPES[type]} /></svg>
 );
 
+const WORTH = { p: 1, n: 3, b: 3, r: 5, q: 9 };
+function Tray({ pieces, label }) {
+  const lead = pieces.reduce((n, p) => n + (WORTH[p.type] || 0), 0);
+  return (
+    <p className="tray" aria-label={`${label}: ${pieces.length}`}>
+      {pieces.length === 0 ? <span className="none">belum ada</span> : pieces.map((p, i) => <Piece key={i} type={p.type} color={p.color} />)}
+      {lead > 0 && <b>+{lead}</b>}
+    </p>
+  );
+}
+
 export default function ChessBoard({ names, bot, onEnd }) {
   const game = useRef(new Chess()).current;
   const [fen, setFen] = useState(game.fen());
   const [from, setFrom] = useState(null);
   const [promo, setPromo] = useState(null);
   const [last, setLast] = useState(null);
+  const [origin, setOrigin] = useState(null);
+  const [taken, setTaken] = useState([]);
   const turn = game.turn() === "w" ? 0 : 1;
   const over = game.isGameOver();
   const botTurn = bot && turn === 1 && !over;
   const moves = from ? game.moves({ square: from, verbose: true }) : [];
 
   function move(m) {
-    game.move(m);
+    const done = game.move(m);
+    if (done.captured) setTaken((t) => [...t, { type: done.captured, color: done.color === "w" ? "b" : "w" }]);
+    setOrigin(m.from);
     sfx(game.isCheckmate() ? "wrong" : game.inCheck() ? "ding" : "place");
     setFrom(null); setPromo(null); setLast(m.to); setFen(game.fen());
   }
@@ -60,19 +75,21 @@ export default function ChessBoard({ names, bot, onEnd }) {
   return (
     <>
       <p className="status" role="status">{status}</p>
+      <Tray pieces={taken.filter((t) => t.color === "b")} label={`Bidak hitam yang dimakan ${names[0]}`} />
       <div className="grid chess" style={{ "--w": 8 }}>
         {game.board().flatMap((row, r) => row.map((p, c) => {
           const square = "abcdefgh"[c] + (8 - r);
           const can = moves.some((m) => m.to === square);
           return (
             <button key={square} disabled={botTurn || over} onClick={() => tap(square)}
-              className={`${(r + c) % 2 ? "dark" : "light"} ${from === square ? "picked" : ""} ${can ? "hint" : ""} ${last === square ? "last" : ""}`}
+              className={`${(r + c) % 2 ? "dark" : "light"} ${from === square ? "picked" : ""} ${can ? "hint" : ""} ${last === square || origin === square ? "last" : ""} ${can && p ? "take" : ""}`}
               aria-label={`${square}${p ? ` ${NAMES[p.type]} ${p.color === "w" ? "putih" : "hitam"}` : ""}`}>
               {p && <Piece type={p.type} color={p.color} />}
             </button>
           );
         }))}
       </div>
+      <Tray pieces={taken.filter((t) => t.color === "w")} label={`Bidak putih yang dimakan ${names[1]}`} />
       {promo && (
         <div className="promo" role="group" aria-label="Pilih bidak promosi">
           <span>Pion jadi</span>

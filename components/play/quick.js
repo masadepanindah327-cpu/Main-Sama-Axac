@@ -72,7 +72,9 @@ export default function Quick({ id, names, bot, onEnd }) {
       <p className="status" role="status">
         {view.count > 0 ? `Siap-siap ${view.count}` : paused ? "Dijeda" : done ? (view.winner === null ? "Tidak ada yang dapat" : `${names[view.winner]} paling cepat`) : "Tekan kalau cocok"}
       </p>
-      <div className="stage" data-yes={view.card ? String(view.card.yes) : undefined}>
+      <div className="stage" data-yes={view.card ? String(view.card.yes) : undefined}
+        data-flash={done && view.winner !== null ? "win" : outCount ? "bad" : undefined}>
+        {done && view.winner !== null && <b className="burst" aria-hidden="true">{names[view.winner]} dapat!</b>}
         {view.card && !paused ? <div key={view.card.n} className="card"><Card card={view.card} /></div> : null}
       </div>
       <button className="plain" onClick={() => setPaused(!paused)}>{paused ? "Lanjutkan" : "Jeda"}</button>

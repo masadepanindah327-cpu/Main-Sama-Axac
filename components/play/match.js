@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { games } from "../../lib/games";
 import Grid from "./grid";
 import ChessBoard from "./chess";
@@ -12,6 +12,7 @@ import Tap from "./tap";
 import { Ladder, Pig, Memory } from "./party";
 import { Head } from "../pieces";
 import { LEVELS, getLevel, setLevel } from "../../lib/level";
+import { readStats, record } from "../../lib/stats";
 
 const HOW = {
   chess: ["Ketuk bidak sendiri, titik hijau muncul.", "Ketuk titik untuk jalan.", "Skak mat raja lawan untuk menang."],
@@ -56,11 +57,20 @@ export default function Match({ id }) {
     i === 0 ? me : bot ? (count > 2 ? `Bot ${i}` : "Bot") : `Pemain ${i + 1}`);
   const champion = score.findIndex((s) => s >= game.target);
 
+  const [stat, setStat] = useState(null);
+  useEffect(() => setStat(readStats()[id] || null), [id, playing]);
+
+  // The score is read through a ref so the effect never sees an older round's value.
+  const champRef = useRef(-1);
+  champRef.current = champion;
   useEffect(() => {
     if (ended === undefined) return;
+    const won = champRef.current;
     // A match win gets the fanfare, a single point a short jingle, a draw a soft double note.
-    sfx(champion >= 0 ? "win" : ended === null ? "draw" : "point");
-  }, [ended]);
+    sfx(won >= 0 ? "win" : ended === null ? "draw" : "point");
+    const over = won >= 0 || (game.target === 1 && ended === null);
+    if (over && bot) record(id, won < 0 ? "seri" : won === 0 ? "menang" : "kalah");
+  }, [ended, round]);
 
   function start() {
     sfx("go");
@@ -93,6 +103,12 @@ export default function Match({ id }) {
       {!playing ? (
         <section className="setup">
           <p>{game.rules}</p>
+          {stat && (
+            <p className="record" aria-label="Rekor kamu melawan bot">
+              Rekormu: <b>{stat.menang}</b> menang, <b>{stat.kalah}</b> kalah, <b>{stat.seri}</b> seri
+              {stat.terbaik > 1 && <> · menang beruntun terbaik <b>{stat.terbaik}</b></>}
+            </p>
+          )}
           <ol className="how" aria-label="Cara main">
             {(HOW[game.kind] || HOW.board).map((t, i) => <li key={i} style={{ "--i": i }}>{t}</li>)}
           </ol>
