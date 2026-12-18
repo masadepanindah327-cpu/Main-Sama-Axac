@@ -5,6 +5,7 @@ import { createRace, stepRace, raceBot, points, pointAt, LENGTH, LAPS } from "..
 import { CAST, INK, face } from "../../lib/cast";
 import { Head } from "../pieces";
 import { sfx } from "../../lib/sound";
+import { byLevel } from "../../lib/level";
 
 const COLORS = CAST.map((c) => c.color);
 const KEYS = ["q", "p", "z", "m"];
@@ -56,7 +57,7 @@ function drawSumo(ctx, size, s, input, fallen) {
     const x = mid + p.x * unit, y = mid + p.y * unit;
     if (!p.alive) {
       // Someone pushed out tumbles away for a moment.
-      if (!fallen[i]) { fallen[i] = { t: s.t, x, y }; sfx("fall"); }
+      if (!fallen[i]) { fallen[i] = { t: s.t, x, y }; sfx("fall"); fallen.hit = true; }
       const age = (s.t - fallen[i].t) / 0.6;
       if (age < 1) {
         ctx.save(); ctx.translate(fallen[i].x, fallen[i].y); ctx.rotate(age * 8);
@@ -182,7 +183,7 @@ export default function Arena({ kind, names, bot, onEnd }) {
           pool -= 1 / 60;
           before = snapshot();
           input = names.map((_, i) => (bot && i > 0
-            ? (kind === "sumo" ? sumoBot(world, i) && Math.random() < 0.92 : raceBot(world, i))
+            ? (kind === "sumo" ? sumoBot(world, i) && Math.random() < byLevel(0.5, 0.8, 0.95) : raceBot(world, i))
             : held.current[i]));
           (kind === "sumo" ? stepSumo : stepRace)(world, input);
         }
@@ -192,6 +193,7 @@ export default function Arena({ kind, names, bot, onEnd }) {
       const view = blend(paused_() ? 1 : Math.min(1, pool * 60));
       if (kind === "sumo") drawSumo(ctx, size, view, input, fallen);
       else drawRace(ctx, size, view);
+      if (fallen.hit) { fallen.hit = false; el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); }
       if (kind === "race") setLaps((old) => {
         const next = world.cars.map((c) => Math.min(LAPS, Math.floor(c.s / LENGTH) + 1));
         return next.join() === old.join() ? old : next;

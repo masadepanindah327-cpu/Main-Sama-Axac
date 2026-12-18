@@ -1,9 +1,17 @@
 "use client";
 import { useEffect, useSyncExternalStore } from "react";
-import { unlock, sfx, setHidden, getMode, subscribe, nextMode } from "../lib/sound";
+import { usePathname } from "next/navigation";
+import { unlock, sfx, setHidden, getMode, subscribe, nextMode, setTrack } from "../lib/sound";
+import { games, category } from "../lib/games";
 
 // Mounted once in the layout: unlocks audio on the first touch and gives every button a click sound.
 export function SoundHost() {
+  const path = usePathname();
+  // Home gets the menu song; each game gets the song of its category.
+  useEffect(() => {
+    const game = games.find((g) => path === `/main/${g.id}` || path.startsWith(`/main/${g.id}/`));
+    setTrack(game ? category(game).toLowerCase() : "menu");
+  }, [path]);
   useEffect(() => {
     const first = () => unlock();
     const tap = (e) => { if (e.target.closest?.("button:not(:disabled),a")) sfx("tap"); };

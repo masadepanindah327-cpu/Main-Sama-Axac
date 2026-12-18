@@ -113,6 +113,16 @@ dd,.note{color:var(--soft)}
 @keyframes shimmer{to{background-position:-120% 0}}
 @keyframes flip{45%,55%{transform:scaleX(.1)}}
 @keyframes pop{from{scale:.85;opacity:0}}
+@keyframes slide{from{transform:translate(calc(var(--dx)*105%),calc(var(--dy)*105%));z-index:3}60%{transform:translate(0,-6%)}}
+.grid .piece.slide{animation:slide .3s cubic-bezier(.3,.9,.4,1);z-index:2}
+@keyframes shake{20%{transform:translate(-5px,3px)}40%{transform:translate(5px,-3px)}60%{transform:translate(-3px,-2px)}80%{transform:translate(3px,2px)}}
+.arena canvas.shake{animation:shake .35s}
+@keyframes confetti{to{transform:translate(var(--x),110vh) rotate(var(--r));opacity:.9}}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:11;overflow:hidden}
+.confetti i{position:absolute;top:-16px;left:var(--l);width:9px;height:14px;border-radius:2px;background:var(--c);animation:confetti var(--d) ease-in var(--w) forwards}
+@keyframes bump{40%{transform:scale(1.5)}}
+.score b.bump{display:inline-block;animation:bump .4s}
+@media (prefers-reduced-motion:reduce){.grid .piece.slide,.arena canvas.shake,.confetti,.score b.bump{animation:none}.confetti{display:none}}
 
 @media (min-width:760px){
   .pill nav{display:flex}
@@ -140,6 +150,10 @@ dd,.note{color:var(--soft)}
 .go{min-height:52px;border:0;border-radius:14px;background:var(--accent);color:#1c0b00;font-weight:700;font-size:1.05rem}
 .go:active,.plain:active{scale:.96}
 .setup{display:grid;gap:16px}
+.how{list-style:none;margin:0;padding:0;display:grid;gap:8px;counter-reset:s}
+.how li{counter-increment:s;display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;background:var(--glass);border:1px solid var(--line);animation:fade .5s both;animation-delay:calc(var(--i)*120ms)}
+.how li::before{content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--accent);color:#06121f}
+@media (prefers-reduced-motion:reduce){.how li{animation:none}}
 fieldset{border:0}
 legend{font-weight:700;margin-bottom:6px}
 fieldset label{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 16px;margin:0 8px 8px 0;border-radius:12px;border:2px solid var(--line);background:var(--glass);font-weight:700;cursor:pointer}
@@ -424,3 +438,20 @@ fieldset input{accent-color:var(--accent);width:18px;height:18px}
 .faces{max-width:100%}
 .faces:not(.n9) .head{width:min(110px,26vw);height:min(110px,26vw)}
 .faces.n9 .head{width:min(52px,14vw);height:min(52px,14vw)}
+
+/* Home: each category is its own rail with its own shape */
+.rail{margin:28px 0 8px}
+.rail h2{font-size:1.5rem;margin:0}
+.rail>p{margin:2px 0 12px;color:var(--muted,inherit);opacity:.8}
+.rail .games{padding-bottom:8px}
+.rail.refleks .games,.rail.papan .games{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:14px;-webkit-overflow-scrolling:touch}
+.rail.refleks .games li,.rail.papan .games li{flex:0 0 min(70vw,240px);scroll-snap-align:start}
+.rail.aksi .games{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.rail.aksi .games svg{height:210px}
+.rail.santai .games{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.games li{animation:rise .5s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(min(var(--i),8)*60ms)}
+@keyframes rise{from{opacity:0;transform:translateY(18px) scale(.96)}}
+.cta{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:6px 0 14px}
+.cta .go{min-height:52px;padding:0 28px;font-size:1.1rem;animation:nudge 2.4s ease-in-out 1.2s 2}
+@keyframes nudge{50%{transform:scale(1.06)}}
+@media (prefers-reduced-motion:reduce){.games li,.cta .go{animation:none}}

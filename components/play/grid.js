@@ -10,6 +10,7 @@ export default function Grid({ id, names, bot, onEnd }) {
   const [state, setState] = useState(rules.init);
   const [last, setLast] = useState(null);
   const [from, setFrom] = useState(null);
+  const [trail, setTrail] = useState(null);
   const result = rules.result(state);
   const botTurn = bot && state.turn === 1 && result === null;
   const moves = result === null && !botTurn ? (rules.legal || rules.moves)(state) : [];
@@ -20,7 +21,10 @@ export default function Grid({ id, names, bot, onEnd }) {
   function play(move) {
     sfx("place");
     setState(rules.play(state, move));
-    setLast(unpack(move).to);
+    const u = unpack(move);
+    setLast(u.to);
+    // Piece games: remember where the piece came from so it can slide over.
+    setTrail(rules.select && u.from >= 0 && u.from !== u.to ? { ...u, n: (trail?.n || 0) + 1 } : null);
     setFrom(null);
   }
 
@@ -122,7 +126,8 @@ export default function Grid({ id, names, bot, onEnd }) {
               {v === "X" && <span className="piece"><Mark who={0} /></span>}
               {v === "ada" && (id === "korek" ? <Match /> : id === "tumpuk" ? <span className="stone" /> : <Chocolate poison={i === 0} />)}
               {who !== null && !boxes && id !== "domino" && (
-                <span key={v} className="piece">
+                <span key={trail && trail.to === i ? `m${trail.n}` : v} className={`piece ${trail && trail.to === i ? "slide" : ""}`}
+                  style={trail && trail.to === i ? { "--dx": (trail.from % rules.w) - c, "--dy": Math.floor(trail.from / rules.w) - r } : undefined}>
                   {id === "tictactoe" || id === "terbalik" ? <Mark who={who} /> : <Head who={who} mood={result === who ? "senang" : "biasa"} />}
                   {v > 1 && <Crown />}
                 </span>

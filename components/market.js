@@ -39,6 +39,27 @@ function save(key, value) {
   try { localStorage.setItem(key, value); } catch {}
 }
 
+const BLURB = {
+  Aksi: "Dorong, ngebut, adu nyali. Ramai kalau berdua.",
+  Refleks: "Siapa paling cepat ketuk, dia dapat poin.",
+  Santai: "Dadu, ular tangga, kartu. Rileks sambil ngobrol.",
+  Papan: "Pakai otak. Satu langkah salah bisa kalah.",
+};
+
+function Card({ s, i }) {
+  const Art = art[s.id];
+  return (
+    <li className={s.id} style={{ "--i": i }}>
+      <Link href={`/main/${s.id}`} onPointerMove={tilt} onPointerLeave={level}>
+        <Art />
+        <span className="name">{s.name}</span>
+        <span className="line">{s.line}</span>
+        <span className="players">{s.players}</span>
+      </Link>
+    </li>
+  );
+}
+
 export default function Market() {
   const [filter, setFilter] = useState("Semua");
   const [theme, setTheme] = useState("gelap");
@@ -112,6 +133,10 @@ export default function Market() {
           <div className="intro">
             <h1>Main Sama <Highlight theme={theme}>Axac</Highlight></h1>
             <p>Satu link, ajak temanmu, adu siapa paling jago.</p>
+            <div className="cta">
+              <button className="go" onClick={() => router.push(`/main/${games[Math.floor(Math.random() * games.length)].id}`)}>Main acak</button>
+              <a className="plain" href="#game">Pilih sendiri</a>
+            </div>
             <label className="player">
               <span>Nama pemain</span>
               <input value={name} maxLength={14} placeholder="Tulis namamu"
@@ -128,21 +153,21 @@ export default function Market() {
               </button>
             ))}
           </div>
-          <ul className="games">
-            {games.filter((g) => filter === "Semua" || category(g) === filter).map((s) => {
-              const Art = art[s.id];
-              return (
-                <li key={s.id} className={s.id}>
-                  <Link href={`/main/${s.id}`} onPointerMove={tilt} onPointerLeave={level}>
-                    <Art />
-                    <span className="name">{s.name}</span>
-                    <span className="line">{s.line}</span>
-                    <span className="players">{s.players}</span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+          {filter === "Semua" ? (
+            CATEGORIES.slice(1).map((c) => (
+              <div key={c} className={`rail ${c.toLowerCase()}`}>
+                <h2>{c}</h2>
+                <p>{BLURB[c]}</p>
+                <ul className="games">
+                  {games.filter((g) => category(g) === c).map((s, i) => <Card key={s.id} s={s} i={i} />)}
+                </ul>
+              </div>
+            ))
+          ) : (
+            <ul className="games">
+              {games.filter((g) => category(g) === filter).map((s, i) => <Card key={s.id} s={s} i={i} />)}
+            </ul>
+          )}
         </section>
 
         <section id="cara" className="how">
