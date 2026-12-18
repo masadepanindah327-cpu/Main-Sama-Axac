@@ -482,3 +482,4 @@ fieldset input{accent-color:var(--accent);width:18px;height:18px}
 .oops{margin:0;padding:10px 14px;border-radius:12px;border:1px solid #ef4444;color:inherit;background:rgba(239,68,68,.12)}
 .wait{opacity:.6}
 .lobby input{min-height:48px}
+.lobby{--tile:linear-gradient(155deg,#0e7490,#164e63)}
