@@ -494,3 +494,25 @@ fieldset input{accent-color:var(--accent);width:18px;height:18px}
 .clock b{font-size:1.4rem;font-variant-numeric:tabular-nums}
 .clock.on{border-color:var(--accent)}
 .clock.low b{color:#ef4444}
+
+/* Card timer: shrinks over the card's life, green then yellow then red */
+.timer{position:absolute;left:8%;right:8%;bottom:6px;height:8px;border-radius:4px;background:#22c55e;transform-origin:left;animation:shrink var(--life) linear forwards,heat var(--life) linear forwards}
+.timer.stop{animation-play-state:paused}
+@keyframes shrink{to{transform:scaleX(0)}}
+@keyframes heat{50%{background:#facc15}80%{background:#ef4444}to{background:#ef4444}}
+@media (prefers-reduced-motion:reduce){.timer{animation:shrink var(--life) linear forwards}}
+.streak{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:8px;background:var(--accent);color:#1c0b00;font-size:.78rem;font-weight:800;animation:bump .4s}
+
+/* Character picker and idle life */
+.roster{display:flex;flex-wrap:wrap;gap:8px}
+.roster label{display:grid;justify-items:center;gap:2px;width:calc(25% - 6px);min-height:0;padding:6px 2px;margin:0;border-radius:12px}
+.roster input{position:absolute;opacity:0;pointer-events:none}
+.roster label:has(:focus-visible){outline:3px solid var(--accent);outline-offset:2px}
+.roster .head{width:100%;max-width:56px;height:auto}
+.roster span{font-size:.72rem}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes breathe{50%{transform:translateY(-1.5px) scale(1.025)}}
+.head .eye{transform-box:fill-box;transform-origin:center;animation:blink 4.5s infinite}
+.cast .head,.roster label.on .head,.result .head.winner{animation:breathe 3.2s ease-in-out infinite}
+.cast li:nth-child(2) .head .eye{animation-delay:1.3s}
+@media (prefers-reduced-motion:reduce){.head .eye,.cast .head,.roster label.on .head{animation:none}}

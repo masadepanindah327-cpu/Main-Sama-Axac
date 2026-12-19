@@ -12,6 +12,7 @@ import { sfx } from "../../lib/sound";
 import Tap from "./tap";
 import { Ladder, Pig, Memory } from "./party";
 import { Head } from "../pieces";
+import { ROSTER, CAST, setLineup, facePaths } from "../../lib/cast";
 import { LEVELS, getLevel, setLevel } from "../../lib/level";
 import { readStats, record } from "../../lib/stats";
 import { onlineGames } from "../../lib/games";
@@ -28,6 +29,17 @@ const HOW = {
   pig: ["Lempar dadu sebanyak yang kamu berani.", "Angka 1 menghapus poin giliran ini.", "Ketuk Simpan sebelum sial, capai target duluan."],
   memory: ["Ketuk dua kartu untuk membukanya.", "Kalau sama, kartu jadi milikmu dan jalan lagi.", "Kartu terbanyak menang."],
 };
+
+function Portrait({ id }) {
+  const idx = ROSTER.findIndex((c) => c.id === id);
+  return (
+    <svg className="head" viewBox="0 0 100 100" aria-hidden="true">
+      {facePaths(idx).map((p, i) => (
+        <path key={i} className={p.eye ? "eye" : undefined} d={p.d} fill={p.fill || "none"} stroke={p.stroke || "none"} strokeWidth={p.width} strokeLinecap="round" strokeLinejoin="round" />
+      ))}
+    </svg>
+  );
+}
 
 const COLORS = ["#38bdf8", "#ff7a1a", "#4ade80", "#fde047", "#f472b6"];
 function Confetti() {
@@ -47,6 +59,14 @@ export default function Match({ id }) {
   useEffect(() => setLvl(getLevel()), []);
   const [count, setCount] = useState(2);
   const [clock, setClock] = useState(0);
+  const [hero, setHero] = useState(CAST[0].id);
+  useEffect(() => {
+    try { const saved = localStorage.getItem("karakter"); if (ROSTER.some((c) => c.id === saved)) { setLineup(saved); setHero(saved); } } catch {}
+  }, []);
+  function pick(id) {
+    setLineup(id); setHero(id);
+    try { localStorage.setItem("karakter", id); } catch {}
+  }
   const [playing, setPlaying] = useState(false);
   const [score, setScore] = useState([]);
   const [round, setRound] = useState(0);
@@ -113,13 +133,17 @@ export default function Match({ id }) {
   function start() {
     sfx("go");
     setScore(Array(count).fill(0));
+    setStreak(0);
     setEnded(undefined);
     setRound((r) => r + 1);
     setPlaying(true);
   }
 
+  // Consecutive points won by the first player (the one holding the phone) in a row.
+  const [streak, setStreak] = useState(0);
   function finish(winner) {
     setEnded(winner);
+    setStreak((n) => (winner === 0 ? n + 1 : 0));
     if (winner !== null) setScore((s) => s.map((v, i) => (i === winner ? v + 1 : v)));
   }
 
@@ -174,6 +198,21 @@ export default function Match({ id }) {
           <ol className="how" aria-label="Cara main">
             {(HOW[game.kind] || HOW.board).map((t, i) => <li key={i} style={{ "--i": i }}>{t}</li>)}
           </ol>
+          {!online && (
+            <fieldset className="roster">
+              <legend>Pilih karakter</legend>
+              {ROSTER.map((c) => {
+                // Heads are drawn by seat, so preview each character through a one-off lineup.
+                return (
+                  <label key={c.id} className={hero === c.id ? "on" : ""} aria-label={c.name}>
+                    <input type="radio" name="karakter" checked={hero === c.id} onChange={() => pick(c.id)} />
+                    <Portrait id={c.id} />
+                    <span>{c.name}</span>
+                  </label>
+                );
+              })}
+            </fieldset>
+          )}
           <ul className="cast" aria-label="Pemeran">
             {names.map((n, i) => <li key={i}><Head who={i} />{n}</li>)}
           </ul>
@@ -215,7 +254,7 @@ export default function Match({ id }) {
           {champion >= 0 && <Confetti />}
           {game.target > 1 && (
             <ul className="score" aria-label={`Skor, menang di ${game.target} poin`}>
-              {names.map((n, i) => <li key={i}><Head who={i} />{n}<b key={score[i]} className={score[i] ? "bump" : ""}>{score[i]}</b></li>)}
+              {names.map((n, i) => <li key={i}><Head who={i} />{n}<b key={score[i]} className={score[i] ? "bump" : ""}>{score[i]}</b>{i === 0 && streak >= 2 && <span className="streak" key={streak}>Beruntun x{streak}</span>}</li>)}
             </ul>
           )}
           {game.kind === "board" && <Grid key={round} id={game.id} {...props} />}

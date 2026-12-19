@@ -5,7 +5,7 @@ export function Head({ who, mood = "biasa", className = "" }) {
   return (
     <svg className={`head ${className}`} viewBox="0 0 100 100" aria-hidden="true">
       {face(who, mood).map((p, i) => (
-        <path key={i} d={p.d} fill={p.fill || "none"} stroke={p.stroke || "none"} strokeWidth={p.width}
+        <path key={i} className={p.eye ? "eye" : undefined} d={p.d} fill={p.fill || "none"} stroke={p.stroke || "none"} strokeWidth={p.width}
           strokeLinecap="round" strokeLinejoin="round" />
       ))}
     </svg>

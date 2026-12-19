@@ -7,7 +7,6 @@ import { Head } from "../pieces";
 import { sfx } from "../../lib/sound";
 import { byLevel } from "../../lib/level";
 
-const COLORS = CAST.map((c) => c.color);
 const KEYS = ["q", "p", "z", "m"];
 // The track is taller at the top than at the bottom, so it is centred on its real bounds.
 const CENTER_Y = (Math.min(...points.map((p) => p.y)) + Math.max(...points.map((p) => p.y))) / 2;
@@ -35,8 +34,8 @@ const ball = (ctx, x, y, r, color, width = 3) => {
 // Wrestler: round body with a belt, two hands reaching where it will charge, and a head.
 function wrestler(ctx, i, x, y, r, angle, pushing, mood) {
   const reach = pushing ? 1.45 : 1.12;
-  for (const side of [-0.55, 0.55]) ball(ctx, x + Math.cos(angle + side) * r * reach, y + Math.sin(angle + side) * r * reach, r * 0.3, COLORS[i]);
-  ball(ctx, x, y, r, COLORS[i]);
+  for (const side of [-0.55, 0.55]) ball(ctx, x + Math.cos(angle + side) * r * reach, y + Math.sin(angle + side) * r * reach, r * 0.3, CAST[i].color);
+  ball(ctx, x, y, r, CAST[i].color);
   ctx.save(); ctx.beginPath(); ctx.arc(x, y, r - 1.5, 0, 7); ctx.clip();
   ctx.fillStyle = "#7f1d1d"; ctx.fillRect(x - r, y + r * 0.42, r * 2, r * 0.36);
   ctx.fillStyle = "#fef3c7"; ctx.fillRect(x - r * 0.18, y + r * 0.42, r * 0.36, r * 0.6);
@@ -69,11 +68,11 @@ function drawSumo(ctx, size, s, input, fallen) {
     ball(ctx, x, y + r * 0.35, r * 0.95, "rgba(60,30,0,.22)", 0);
     if (p.charge > 0.02) {
       // Charge ring fills as the dash gets stronger.
-      ctx.strokeStyle = p.charge > 0.95 ? "#fde047" : COLORS[i]; ctx.lineWidth = 5; ctx.lineCap = "round";
+      ctx.strokeStyle = p.charge > 0.95 ? "#fde047" : CAST[i].color; ctx.lineWidth = 5; ctx.lineCap = "round";
       ctx.beginPath(); ctx.arc(x, y, r * 1.45, -Math.PI / 2, -Math.PI / 2 + p.charge * Math.PI * 2); ctx.stroke();
     }
     if (input[i]) for (const k of [1, 2]) ball(ctx, x - Math.cos(p.angle) * r * (1 + k * 0.45), y - Math.sin(p.angle) * r * (1 + k * 0.45), r * (0.34 - k * 0.08), "rgba(255,248,230,.85)", 0);
-    wrestler(ctx, i, x, y, r, p.angle, input[i], s.winner === i ? "senang" : "biasa");
+    wrestler(ctx, i, x, y, r, p.angle, input[i], s.winner === i ? "senang" : Math.hypot(p.x, p.y) > s.radius * 0.85 ? "kaget" : p.charge > 0.25 ? "fokus" : "biasa");
     ctx.fillStyle = INK; ctx.beginPath();
     for (const [a, d] of [[0, 2.15], [0.28, 1.7], [-0.28, 1.7]]) ctx.lineTo(x + Math.cos(p.angle + a) * r * d, y + Math.sin(p.angle + a) * r * d);
     ctx.fill();
@@ -87,7 +86,7 @@ const rect = (ctx, x, y, w, h, r, color) => {
 function car(ctx, i, size, mood) {
   const L = size * 0.082, W = size * 0.048;
   for (const x of [-L * 0.34, L * 0.3]) for (const y of [-W * 0.62, W * 0.62]) rect(ctx, x - L * 0.13, y - W * 0.17, L * 0.26, W * 0.34, 2, "#05070d");
-  rect(ctx, -L / 2, -W / 2, L, W, W * 0.4, COLORS[i]);
+  rect(ctx, -L / 2, -W / 2, L, W, W * 0.4, CAST[i].color);
   ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
   rect(ctx, L * 0.14, -W * 0.34, L * 0.17, W * 0.68, 3, "#dbeafe");
   rect(ctx, -L * 0.55, -W * 0.56, L * 0.12, W * 1.12, 2, INK);
@@ -284,7 +283,7 @@ export default function Arena({ kind, names, bot, onEnd }) {
       <button className="plain" onClick={() => setPaused(!paused)}>{paused ? "Lanjutkan" : "Jeda"}</button>
       <div className="pads">
         {names.map((name, i) => (
-          <button key={i} className={`pad ${down[i] ? "down" : ""}`} style={{ "--c": COLORS[i] }} disabled={isBot(i)}
+          <button key={i} className={`pad ${down[i] ? "down" : ""}`} style={{ "--c": CAST[i].color }} disabled={isBot(i)}
             onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); hold(i, true); }}
             onPointerUp={() => hold(i, false)} onPointerCancel={() => hold(i, false)} onLostPointerCapture={() => hold(i, false)}
             onContextMenu={(e) => e.preventDefault()}>

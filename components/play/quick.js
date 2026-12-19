@@ -48,7 +48,7 @@ export default function Quick({ id, names, bot, onEnd }) {
         } else stepQuick(world.current, gap, isBot);
       }
       const s = world.current;
-      const next = { count: Math.max(0, Math.ceil(waiting)), card: s?.card ?? null, out: s ? s.out.slice() : [], winner: s?.winner };
+      const next = { count: Math.max(0, Math.ceil(waiting)), card: s?.card ? { ...s.card, life: s.life } : null, out: s ? s.out.slice() : [], winner: s?.winner };
       const key = `${next.count} ${next.card?.n} ${next.out} ${next.winner}`;
       if (key !== seen) { seen = key; setView(next); }
       if (s && s.winner !== undefined && !ended) { ended = true; timer = setTimeout(() => onEnd(s.winner), 1100); }
@@ -76,6 +76,7 @@ export default function Quick({ id, names, bot, onEnd }) {
         data-flash={done && view.winner !== null ? "win" : outCount ? "bad" : undefined}>
         {done && view.winner !== null && <b className="burst" aria-hidden="true">{names[view.winner]} dapat!</b>}
         {view.card && !paused ? <div key={view.card.n} className="card"><Card card={view.card} /></div> : null}
+        {view.card && !done && <span key={`t${view.card.n}`} className={`timer ${paused ? "stop" : ""}`} style={{ "--life": `${view.card.life}s` }} aria-hidden="true" />}
       </div>
       <button className="plain" onClick={() => setPaused(!paused)}>{paused ? "Lanjutkan" : "Jeda"}</button>
       <div className="pads">
