@@ -122,6 +122,7 @@ export default function Market() {
           <a href="#game">Game</a>
           <a href="#cara">Cara main</a>
           <Link href="/online">Online</Link>
+          <Link href="/profil">Profil</Link>
           <button onClick={() => setSearch(true)}>Cari <kbd>Ctrl K</kbd></button>
         </nav>
         <button onClick={toggleTheme}>{theme === "gelap" ? "Terang" : "Gelap"}</button>
@@ -137,6 +138,7 @@ export default function Market() {
             <div className="cta">
               <button className="go" onClick={() => router.push(`/main/${games[Math.floor(Math.random() * games.length)].id}`)}>Main acak</button>
               <Link className="plain" href="/online">Main online</Link>
+              <Link className="plain" href="/profil">Tantangan harian</Link>
               <a className="plain" href="#game">Pilih sendiri</a>
             </div>
             <label className="player">

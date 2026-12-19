@@ -15,6 +15,7 @@ import { Head } from "../pieces";
 import { ROSTER, CAST, setLineup, facePaths } from "../../lib/cast";
 import { LEVELS, getLevel, setLevel } from "../../lib/level";
 import { readStats, record } from "../../lib/stats";
+import { newAchievements, today, dailyGame } from "../../lib/progress";
 import { onlineGames } from "../../lib/games";
 import { openNet, readSeat, clearSeat, roomState, hostSet, leaveRoom } from "../../lib/online";
 
@@ -113,9 +114,13 @@ export default function Match({ id }) {
   const bot = mode === "bot" && !online;
   const names = online && roomNames ? roomNames.slice(0, 2) : Array.from({ length: count }, (_, i) =>
     i === 0 ? me : bot ? (count > 2 ? `Bot ${i}` : "Bot") : `Pemain ${i + 1}`);
-  const champion = score.findIndex((s) => s >= game.target);
+  const [practice, setPractice] = useState(false);
+  // Practice is one short round against the bot that is never recorded.
+  const target = practice ? 1 : game.target;
+  const champion = score.findIndex((s) => s >= target);
 
   const [stat, setStat] = useState(null);
+  const [unlocked, setUnlocked] = useState([]);
   useEffect(() => setStat(readStats()[id] || null), [id, playing]);
 
   // The score is read through a ref so the effect never sees an older round's value.
@@ -126,14 +131,22 @@ export default function Match({ id }) {
     const won = champRef.current;
     // A match win gets the fanfare, a single point a short jingle, a draw a soft double note.
     sfx(won >= 0 ? "win" : ended === null ? "draw" : "point");
-    const over = won >= 0 || (game.target === 1 && ended === null);
-    if (over && bot) record(id, won < 0 ? "seri" : won === 0 ? "menang" : "kalah");
+    const over = won >= 0 || (target === 1 && ended === null);
+    if (over && bot && !practice) {
+      const day = { game: dailyGame().id, today: today(), yesterday: today(new Date(Date.now() - 864e5)) };
+      record(id, won < 0 ? "seri" : won === 0 ? "menang" : "kalah", getLevel(), day);
+      const fresh = newAchievements();
+      if (fresh.length) { setUnlocked(fresh); sfx("ding"); }
+    }
   }, [ended, round]);
 
-  function start() {
+  function start(asPractice = false) {
     sfx("go");
+    setPractice(asPractice === true);
+    if (asPractice === true) { setMode("bot"); setCount(2); }
     setScore(Array(count).fill(0));
     setStreak(0);
+    setUnlocked([]);
     setEnded(undefined);
     setRound((r) => r + 1);
     setPlaying(true);
@@ -161,7 +174,7 @@ export default function Match({ id }) {
 
   // After a round that is not the last, both phones move on together.
   useEffect(() => {
-    if (!online || ended === undefined || champion >= 0 || (game.target === 1 && ended === null)) return;
+    if (!online || ended === undefined || champion >= 0 || (target === 1 && ended === null)) return;
     const timer = setTimeout(next, 2200);
     return () => clearTimeout(timer);
   }, [online, ended]);
@@ -246,14 +259,15 @@ export default function Match({ id }) {
               ))}
             </fieldset>
           )}
-          <button className="go" onClick={start}>Mulai main</button>
+          <button className="go" onClick={() => start()}>Mulai main</button>
+          <button className="plain" onClick={() => start(true)}>Latihan dulu, tidak dicatat</button>
           <p className="note">Mau lawan temanmu di HP lain? <Link href="/online">Main online</Link></p>
         </section>
       )) : (
         <>
           {champion >= 0 && <Confetti />}
-          {game.target > 1 && (
-            <ul className="score" aria-label={`Skor, menang di ${game.target} poin`}>
+          {target > 1 && (
+            <ul className="score" aria-label={`Skor, menang di ${target} poin`}>
               {names.map((n, i) => <li key={i}><Head who={i} />{n}<b key={score[i]} className={score[i] ? "bump" : ""}>{score[i]}</b>{i === 0 && streak >= 2 && <span className="streak" key={streak}>Beruntun x{streak}</span>}</li>)}
             </ul>
           )}
@@ -271,16 +285,22 @@ export default function Match({ id }) {
             <div className="result" role="alertdialog" aria-label="Hasil">
               <div>
                 {(champion >= 0 || ended !== null) && <Head who={champion >= 0 ? champion : ended} mood="senang" className="winner" />}
-                <h2>{champion >= 0 ? `${names[champion]} menang!` : ended === null ? "Seri" : `Poin untuk ${names[ended]}`}</h2>
+                {unlocked.length > 0 && (
+                  <p className="badge-new" role="status">Pencapaian baru: <b>{unlocked.map((a) => a.name).join(", ")}</b></p>
+                )}
+                <h2>{practice ? "Latihan selesai" : champion >= 0 ? `${names[champion]} menang!` : ended === null ? "Seri" : `Poin untuk ${names[ended]}`}</h2>
                 {online ? (
-                  champion >= 0 || (game.target === 1 && ended === null) ? (
+                  champion >= 0 || (target === 1 && ended === null) ? (
                     seat.slot === 0
                       ? <button className="go" autoFocus onClick={backToLobby}>Pilih game lagi</button>
                       : <p>Menunggu host memilih game berikutnya.</p>
                   ) : <p>Ronde berikutnya sebentar lagi...</p>
-                ) : champion >= 0 || (game.target === 1 && ended === null) ? (
+                ) : champion >= 0 || (target === 1 && ended === null) ? (
                   <>
-                    <button className="go" autoFocus onClick={start}>Main lagi</button>
+                    {practice && <button className="go" autoFocus onClick={() => start()}>Main sungguhan</button>}
+                    {practice
+                      ? <button className="plain" onClick={() => start(true)}>Latihan lagi</button>
+                      : <button className="go" autoFocus onClick={() => start()}>Main lagi</button>}
                     <Link className="plain" href="/#game">Pilih permainan</Link>
                     <Link className="plain" href="/">Selesai</Link>
                   </>
