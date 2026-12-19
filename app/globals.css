@@ -664,3 +664,14 @@ input,select,textarea{font-size:max(16px,1rem)}
 .helpbox[open]{padding-bottom:12px}
 .helpbox p{margin:0 0 8px;opacity:.9}
 .helpbox ol{margin:0;padding-left:1.2rem;display:grid;gap:4px}
+
+/* Duel games: canvas on top, thumb pads below. */
+.duel canvas{border-radius:14px;box-shadow:0 14px 28px -12px rgba(0,0,0,.6);display:block;margin:0 auto}
+.pads{display:grid;gap:12px;width:100%;justify-items:center}
+.pads.n2{grid-template-columns:1fr 1fr}
+.dpad{display:grid;grid-template-columns:repeat(3,56px);grid-auto-rows:56px;gap:8px;touch-action:none}
+.dbtn{border-radius:16px;font:700 1.3rem/1 system-ui,sans-serif;border:2px solid var(--c);color:#fff;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 40%,#0b1226),#0b1226);box-shadow:0 5px 0 color-mix(in srgb,var(--c) 60%,#000);touch-action:none;user-select:none;-webkit-user-select:none}
+.dbtn:active{transform:translateY(4px);box-shadow:0 1px 0 color-mix(in srgb,var(--c) 60%,#000)}
+.dbtn.wide{grid-column:span 3}
+.dpad:has(.up) .up{grid-column:2;grid-row:1}.dpad:has(.up) .left{grid-column:1;grid-row:2}.dpad:has(.up) .down{grid-column:2;grid-row:2}.dpad:has(.up) .right{grid-column:3;grid-row:2}
+.hintline{font-size:.8rem;opacity:.8;margin:0}

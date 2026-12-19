@@ -207,3 +207,7 @@ const chaseArt = (inner) => function ChaseArt() {
 art.koin = chaseArt(<g fill="#fbbf24" stroke="#92400e" strokeWidth="3"><ellipse cx="150" cy="130" rx="14" ry="18" /><ellipse cx="82" cy="40" rx="12" ry="16" /><ellipse cx="30" cy="150" rx="10" ry="14" /></g>);
 art.kejar = chaseArt(<g fill="none" stroke="#ef4444" strokeWidth="6"><circle cx="73" cy="119" r="38" strokeDasharray="10 8" /></g>);
 art.hindar = chaseArt(<g fill="#ef4444" stroke="#7f1d1d" strokeWidth="3"><circle cx="30" cy="40" r="13" /><circle cx="170" cy="140" r="13" /><circle cx="115" cy="150" r="13" /></g>);
+
+art.ular = chaseArt(<g fill="none" stroke="#4ade80" strokeWidth="14" strokeLinecap="round" strokeLinejoin="round"><path d="M30 150H110V100H60V60H150" /><circle cx="170" cy="150" r="9" fill="#ef4444" stroke="#7f1d1d" strokeWidth="3" /></g>);
+art.tetris = chaseArt(<g stroke="#0b1730" strokeWidth="3"><rect x="30" y="120" width="26" height="26" fill="#22d3ee" /><rect x="56" y="120" width="26" height="26" fill="#22d3ee" /><rect x="82" y="120" width="26" height="26" fill="#facc15" /><rect x="108" y="94" width="26" height="26" fill="#c084fc" /><rect x="108" y="120" width="26" height="26" fill="#c084fc" /><rect x="134" y="120" width="26" height="26" fill="#f87171" /></g>);
+art.g2048 = chaseArt(<g stroke="#0b1730" strokeWidth="3"><rect x="120" y="100" width="44" height="44" rx="8" fill="#fdba74" /><rect x="168" y="100" width="30" height="44" rx="8" fill="#a3e635" /><text x="142" y="131" fontSize="22" fontWeight="700" textAnchor="middle" fill="#78350f" stroke="none">8</text></g>);

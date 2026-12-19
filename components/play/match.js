@@ -9,6 +9,7 @@ import ChessBoard, { BOARDS, boardTheme } from "./chess";
 import Arena from "./arena";
 import Drive from "./drive";
 import Chase from "./chase";
+import Duel from "./duel";
 import { TRACKS } from "../../lib/drive";
 import Quick from "./quick";
 import { SoundToggle } from "../sound";
@@ -27,6 +28,9 @@ const HOW = {
   chess: ["Ketuk bidak sendiri, titik hijau muncul.", "Ketuk titik untuk jalan.", "Skak mat raja lawan untuk menang."],
   board: ["Giliran kamu dan lawan bergantian.", "Ketuk kotak yang menyala untuk jalan.", "Cek aturan singkat di atas untuk cara menang."],
   sumo: ["Bidikan berputar sendiri. Tahan tombolmu untuk mengisi tenaga, bidikan melambat.", "Lepas tombol saat menghadap lawan: kamu meluncur. Makin penuh cincin, makin keras.", "Dorong lawan keluar ring. Yang terakhir tersisa dapat poin."],
+  ular: ["Geser joystick ke arah yang kamu mau.", "Makan apel supaya ularmu memanjang.", "Jangan menabrak tembok atau badan ular lain."],
+  tetris: ["Geser dan putar balok dengan tombol di bawah.", "Isi satu baris penuh supaya hilang.", "Hapus dua baris atau lebih untuk mengirim sampah ke lawan."],
+  g2048: ["Geser jari ke satu arah untuk menggeser semua ubin.", "Ubin dengan angka sama bergabung.", "Duluan mencapai 256 menang."],
   koin: ["Geser joystick ke arah koin yang muncul.", "Koin acak, jadi cepat ganti arah.", "Duluan delapan koin dapat poin."],
   kejar: ["Lingkaran merah menandai yang jaga.", "Kalau kamu jaga, sentuh lawan untuk mengoper.", "Setelah 30 detik, yang paling sebentar jaga dapat poin."],
   hindar: ["Bola merah datang dari semua sisi.", "Geser joystick untuk menyingkir, jangan kena.", "Yang bertahan paling lama dapat poin."],
@@ -334,6 +338,7 @@ export default function Match({ id }) {
           {game.kind === "pig" && <Pig key={round} {...props} />}
           {game.kind === "memory" && <Memory key={round} {...props} />}
           {game.kind === "drive" && <Drive key={round} {...props} />}
+          {game.kind === "duel" && <Duel key={round} id={game.id} {...props} />}
           {game.kind === "chase" && <Chase key={round} id={game.id} {...props} />}
           {(game.kind === "sumo" || game.kind === "race") && <Arena key={round} kind={game.kind} {...props} />}
           {online ? <button className="plain" onClick={leave}>Keluar dari room</button> : <button className="plain" onClick={() => setPlaying(false)}>Berhenti dan ganti mode</button>}
