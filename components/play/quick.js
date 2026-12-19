@@ -4,6 +4,7 @@ import { createQuick, stepQuick, pressQuick, COLOR_NAMES } from "../../lib/quick
 import { CAST } from "../../lib/cast";
 import { Head } from "../pieces";
 import { sfx } from "../../lib/sound";
+import { games } from "../../lib/games";
 
 const KEYS = ["q", "p", "z", "m"];
 const INKS = ["#f87171", "#60a5fa", "#4ade80", "#fde047"];
@@ -67,6 +68,7 @@ export default function Quick({ id, names, bot, onEnd }) {
   useEffect(() => { if (outCount) sfx(id === "balon" ? "pop" : "wrong"); }, [outCount]);
   useEffect(() => { if (view.winner !== undefined && view.winner !== null && view.count === 0) sfx("ding"); }, [view.winner]);
   const done = view.winner !== undefined;
+  const rule = games.find((g) => g.id === id)?.rules;
   return (
     <div className="arena">
       <p className="status" role="status">
@@ -75,6 +77,7 @@ export default function Quick({ id, names, bot, onEnd }) {
       <div className="stage" data-yes={view.card ? String(view.card.yes) : undefined}
         data-flash={done && view.winner !== null ? "win" : outCount ? "bad" : undefined}>
         {done && view.winner !== null && <b className="burst" aria-hidden="true">{names[view.winner]} dapat!</b>}
+        {view.count > 0 && <div className="wait"><b key={view.count}>{view.count}</b><p>{rule}</p></div>}
         {view.card && !paused ? <div key={view.card.n} className="card"><Card card={view.card} /></div> : null}
         {view.card && !done && <span key={`t${view.card.n}`} className={`timer ${paused ? "stop" : ""}`} style={{ "--life": `${view.card.life}s` }} aria-hidden="true" />}
       </div>

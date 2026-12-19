@@ -4,6 +4,7 @@ import { createTap, stepTap, pressTap, barAt, GOAL } from "../../lib/tap";
 import { CAST } from "../../lib/cast";
 import { Head } from "../pieces";
 import { sfx } from "../../lib/sound";
+import { games } from "../../lib/games";
 
 const KEYS = ["q", "p", "z", "m"];
 const HINT = { ketuk: "Ketuk secepatnya", tarik: "Tarik ke sisimu", balon: "Pompa, jangan sampai meletus", garis: "Berhenti di garis tengah", kilat: "Tunggu hijau" };
@@ -51,6 +52,7 @@ export default function Tap({ id, names, bot, onEnd }) {
         {!live ? `Siap-siap ${view.count}` : paused ? "Dijeda" : done ? (view.winner === null ? "Tidak ada yang dapat" : `${names[view.winner]} menang ronde`) : HINT[id]}
       </p>
       <div className={`stage tapstage ${id}`} data-go={id === "kilat" ? String(!!view.go) : undefined}>
+        {!live && <div className="wait"><b key={view.count}>{view.count}</b><p>{games.find((g) => g.id === id)?.rules}</p></div>}
         {live && id === "ketuk" && (
           <ul className="lanes">{names.map((n, i) => (
             <li key={i}><Head who={i} /><span className="bar"><span style={{ width: `${(view.taps[i] / GOAL) * 100}%`, background: CAST[i].color }} /></span></li>

@@ -4,18 +4,40 @@ import { Chess } from "chess.js";
 import { chessBotMove } from "../../lib/chess-bot";
 import { sfx } from "../../lib/sound";
 
+// Staunton-style set drawn for this site: plinth, body and one landmark per piece, layered so the silhouettes read at 40px.
+const BASE = "M10 40h25v-2.500c0-1.500-1.500-2.500-3-3H13c-1.500.500-3 1.500-3 3z";
 const SHAPES = {
-  p: "M22.5 9a6 6 0 014 10.5c4 2 6 5 6 9h-5c0 4 2 6 5 7v3h-20v-3c3-1 5-3 5-7h-5c0-4 2-7 6-9a6 6 0 014-10.5z",
-  r: "M10 9h6v4h4V9h5v4h4V9h6v9l-4 3v11l4 3v4H10v-4l4-3V21l-4-3z",
-  n: "M12 39c0-9 8-11 9-18-5 2-9 6-12 3s3-10 9-15l1-6 6 5c11 2 15 14 10 31z",
-  b: "M22.5 4a3.5 3.5 0 012 6.4c5 4 8 9 8 13.600 0 3-2 5-4 6l1 4 6 2v3h-26v-3l6-2 1-4c-2-1-4-3-4-6 0-4.600 3-9.600 8-13.600a3.500 3.500 0 012-6.400z",
-  q: "M7 12l8 8 2-13 5.500 12L28 7l2 13 8-8-5 20 1 7H11l1-7z",
-  k: "M20 3h5v4h4v5h-4v4c8-6 16 0 13 8l-6 9 1 6H12l1-6-6-9c-3-8 5-14 13-8v-4h-4V7h4z",
+  p: { body: ["M16.500 34c0-7 2.500-10 6-12.500 3.500 2.500 6 5.500 6 12.500z", "M15 22.500h15l-1.500 3h-12z"], head: ["M22.500 7.500a5.500 5.500 0 110 11 5.500 5.500 0 010-11z"] },
+  r: { body: ["M14.500 17h16l-1.500 4.500v12l3 1.500H13l3-1.500v-12z", "M11.500 8h5v3h3.500V8h5v3H29V8h5v9H11.500z"], line: ["M14.500 17h16"] },
+  b: { body: ["M17 27h11c0 5 2 6.500 4.500 8H12.500c2.500-1.500 4.500-3 4.500-8z", "M15 24h15v3.500H15z"], head: ["M22.500 5.500c4.500 0 7.500 4 7.500 8.500 0 3.500-2.500 7-5 8.500h-5c-2.500-1.500-5-5-5-8.500 0-4.500 3-8.500 7.500-8.500z", "M22.500 2.500a2.200 2.200 0 110 4.400 2.200 2.200 0 010-4.400z"], line: ["M20 14.500l5 5"] },
+  n: { body: ["M12.500 35c-.500-8 2-12.500 7.500-16.500l-7.500 3-3.500-3.500c2.500-6 8-10.500 13.500-11.500l1.500-3.500 3 3.500c7.500 2 12.500 9 12 18.500-.200 4-.800 7-1.500 10z"], line: ["M23.500 9.500l-1.500 4"], dot: [[19.500, 14]] },
+  q: { body: ["M12 34l-3.500-18 7.500 7.500 3.500-11 3.500 11 3.500-11 3.500 11 7.500-7.500L33 34z", "M13 34h19v3H13z"], dot: [[8.500, 14.500], [15.500, 9.500], [22.500, 7.500], [29.500, 9.500], [36.500, 14.500]], dotR: 2.300 },
+  k: { body: ["M13 35c-4.500-5.500-5.500-13 .500-15.500 3.500-1.200 6.500.800 9 4 2.500-3.200 5.500-5.200 9-4 6 2.500 5 10 .500 15.500z"], head: ["M21 2.500h3V5.500h3v3h-3V11.500h-3V8.500h-3v-3h3z"], line: ["M22.500 12.500v10"] },
 };
 const NAMES = { p: "pion", r: "benteng", n: "kuda", b: "gajah", q: "ratu", k: "raja" };
 
-const Piece = ({ type, color }) => (
-  <svg viewBox="0 0 45 45" aria-hidden="true" className={`man ${color}`}><path d={SHAPES[type]} /></svg>
+const Piece = ({ type, color }) => {
+  const sh = SHAPES[type];
+  const fill = `url(#chess-${color})`;
+  return (
+    <svg viewBox="0 0 45 45" aria-hidden="true" className={`man ${color}`}>
+      <path d={BASE} fill={fill} />
+      {sh.body.map((d, i) => <path key={i} d={d} fill={fill} />)}
+      {sh.head && sh.head.map((d, i) => <path key={`h${i}`} d={d} fill={fill} />)}
+      {sh.dot && sh.dot.map(([x, y], i) => <circle key={`c${i}`} cx={x} cy={y} r={sh.dotR || 1.300} className={sh.dotR ? undefined : "eye"} fill={sh.dotR ? fill : undefined} />)}
+      {sh.line && sh.line.map((d, i) => <path key={`l${i}`} d={d} className="cut" fill="none" />)}
+    </svg>
+  );
+};
+
+// Gradients live in one zero-size svg so every piece (and the drag ghost) can point at them.
+const Defs = () => (
+  <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="chess-w" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fffdf6" /><stop offset=".55" stopColor="#efe4c8" /><stop offset="1" stopColor="#c2b08a" /></linearGradient>
+      <linearGradient id="chess-b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#6b7082" /><stop offset=".5" stopColor="#2a2e3b" /><stop offset="1" stopColor="#0c0e15" /></linearGradient>
+    </defs>
+  </svg>
 );
 
 const mmss = (s) => `${Math.floor(Math.ceil(s) / 60)}:${String(Math.ceil(s) % 60).padStart(2, "0")}`;
@@ -137,6 +159,7 @@ export default function ChessBoard({ names, bot, onEnd, net, round = 0, clock = 
       <p className="status" role="status">{status}</p>
       {clock > 0 && !net && <Clock left={left[1]} name={names[1]} active={turn === 1 && !over && history.length > 0} />}
       <Tray pieces={taken.filter((t) => t.color === "b")} label={`Bidak hitam yang dimakan ${names[0]}`} />
+      <Defs />
       <div className="grid chess" style={{ "--w": 8 }}>
         {game.board().flatMap((row, r) => row.map((p, c) => {
           const square = "abcdefgh"[c] + (8 - r);
@@ -146,6 +169,8 @@ export default function ChessBoard({ names, bot, onEnd, net, round = 0, clock = 
               onPointerDown={(e) => press(e, square, p)}
               className={`${(r + c) % 2 ? "dark" : "light"} ${from === square ? "picked" : ""} ${can ? "hint" : ""} ${last === square || origin === square ? "last" : ""} ${can && p ? "take" : ""}`}
               aria-label={`${square}${p ? ` ${NAMES[p.type]} ${p.color === "w" ? "putih" : "hitam"}` : ""}`}>
+              {c === 0 && <i className="co rk">{8 - r}</i>}
+              {r === 7 && <i className="co fl">{"abcdefgh"[c]}</i>}
               {p && <Piece type={p.type} color={p.color} />}
             </button>
           );

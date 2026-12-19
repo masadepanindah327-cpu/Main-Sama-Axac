@@ -150,7 +150,7 @@ export default function Match({ id }) {
   function start(asPractice = false) {
     sfx("go");
     // Short 3-2-1 for local board and quick games; the arena games and online rooms have their own start.
-    if (!online && ["board", "chess", "quick", "tap"].includes(game.kind) && !playing) setIntro(3);
+    if (!online && ["board", "chess"].includes(game.kind) && !playing) setIntro(3);
     setPractice(asPractice === true);
     if (asPractice === true) { setMode("bot"); setCount(2); }
     setScore(Array(count).fill(0));
