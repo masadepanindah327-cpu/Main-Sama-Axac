@@ -122,6 +122,7 @@ export default function Market() {
           <a href="#game">Game</a>
           <a href="#cara">Cara main</a>
           <Link href="/online">Online</Link>
+          <Link href="/peringkat">Peringkat</Link>
           <Link href="/profil">Profil</Link>
           <button onClick={() => setSearch(true)}>Cari <kbd>Ctrl K</kbd></button>
         </nav>

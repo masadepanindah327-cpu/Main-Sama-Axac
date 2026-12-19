@@ -1,11 +1,14 @@
 "use client";
+import { submitResult, validName } from "../../lib/online";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { games } from "../../lib/games";
 import Grid from "./grid";
-import ChessBoard from "./chess";
+import ChessBoard, { BOARDS, boardTheme } from "./chess";
 import Arena from "./arena";
+import Drive from "./drive";
+import { TRACKS } from "../../lib/drive";
 import Quick from "./quick";
 import { SoundToggle } from "../sound";
 import { sfx } from "../../lib/sound";
@@ -13,7 +16,7 @@ import Tap from "./tap";
 import { Ladder, Pig, Memory } from "./party";
 import { Head } from "../pieces";
 import { ROSTER, CAST, setLineup, facePaths } from "../../lib/cast";
-import { LEVELS, getLevel, setLevel } from "../../lib/level";
+import { LEVELS, getLevel, setLevel, effective, adapt } from "../../lib/level";
 import { readStats, record } from "../../lib/stats";
 import { newAchievements, today, dailyGame } from "../../lib/progress";
 import { onlineGames } from "../../lib/games";
@@ -23,6 +26,7 @@ const HOW = {
   chess: ["Ketuk bidak sendiri, titik hijau muncul.", "Ketuk titik untuk jalan.", "Skak mat raja lawan untuk menang."],
   board: ["Giliran kamu dan lawan bergantian.", "Ketuk kotak yang menyala untuk jalan.", "Cek aturan singkat di atas untuk cara menang."],
   sumo: ["Bidikan berputar sendiri. Tahan tombolmu untuk mengisi tenaga, bidikan melambat.", "Lepas tombol saat menghadap lawan: kamu meluncur. Makin penuh cincin, makin keras.", "Dorong lawan keluar ring. Yang terakhir tersisa dapat poin."],
+  drive: ["Mobil jalan sendiri. Geser joystick ke kiri atau kanan untuk membelok.", "Tarik joystick ke bawah untuk mengerem sebelum tikungan tajam. Keluar jalan bikin mobil lambat.", "Selesaikan dua putaran duluan untuk dapat poin."],
   race: ["Ketuk tombol kamu cepat supaya mobil melaju.", "Hindari rintangan, lewati garis finis duluan.", "Tiga ronde, poin terbanyak menang."],
   quick: ["Tunggu soal muncul di layar.", "Kalau jawabannya benar, ketuk tombol kamu secepatnya.", "Salah ketuk berarti kamu kena pusing. Yang tercepat dapat poin."],
   tap: ["Ketuk tombol kamu sebanyak dan secepat mungkin.", "Perhatikan tanda di layar: kadang harus menunggu dulu.", "Yang paling cepat dapat poin."],
@@ -115,6 +119,10 @@ export default function Match({ id }) {
   const names = online && roomNames ? roomNames.slice(0, 2) : Array.from({ length: count }, (_, i) =>
     i === 0 ? me : bot ? (count > 2 ? `Bot ${i}` : "Bot") : `Pemain ${i + 1}`);
   const [practice, setPractice] = useState(false);
+  const [papan, setPapan] = useState("turnamen");
+  const [trek, setTrek] = useState("taman");
+  useEffect(() => { try { setTrek(localStorage.getItem("trek") || "taman"); } catch {} }, []);
+  useEffect(() => setPapan(boardTheme()), []);
   // Practice is one short round against the bot that is never recorded.
   const target = practice ? 1 : game.target;
   const champion = score.findIndex((s) => s >= target);
@@ -134,7 +142,14 @@ export default function Match({ id }) {
     const over = won >= 0 || (target === 1 && ended === null);
     if (over && bot && !practice) {
       const day = { game: dailyGame().id, today: today(), yesterday: today(new Date(Date.now() - 864e5)) };
-      record(id, won < 0 ? "seri" : won === 0 ? "menang" : "kalah", getLevel(), day);
+      const outcome = won < 0 ? "seri" : won === 0 ? "menang" : "kalah";
+      record(id, outcome, effective(), day);
+      adapt(outcome);
+      // The public board only takes a valid saved name; a failure here must never disturb the game.
+      try {
+        const who = localStorage.getItem("nama");
+        if (who && validName(who)) submitResult(who, id, outcome).catch(() => {});
+      } catch {}
       const fresh = newAchievements();
       if (fresh.length) { setUnlocked(fresh); sfx("ding"); }
     }
@@ -201,6 +216,13 @@ export default function Match({ id }) {
         <h1>{game.name}</h1>
         <SoundToggle short className="plain hush" />
       </header>
+      {playing && (
+        <details className="helpbox">
+          <summary>Cara main</summary>
+          <p>{game.rules}</p>
+          <ol>{(HOW[game.kind] || HOW.board).map((t, i) => <li key={i}>{t}</li>)}</ol>
+        </details>
+      )}
 
       {online && gone && (
         <div className="result" role="alertdialog" aria-label="Lawan keluar">
@@ -255,6 +277,22 @@ export default function Match({ id }) {
               ))}
             </fieldset>
           )}
+          {game.kind === "drive" && (
+            <fieldset>
+              <legend>Trek</legend>
+              {TRACKS.map((t) => (
+                <label key={t.id}><input type="radio" name="trek" checked={trek === t.id} onChange={() => { setTrek(t.id); try { localStorage.setItem("trek", t.id); } catch {} }} />{t.name}</label>
+              ))}
+            </fieldset>
+          )}
+          {game.kind === "chess" && (
+            <fieldset>
+              <legend>Papan</legend>
+              {BOARDS.map(([key, label]) => (
+                <label key={key}><input type="radio" name="papan" checked={papan === key} onChange={() => { setPapan(key); try { localStorage.setItem("papan", key); } catch {} }} />{label}</label>
+              ))}
+            </fieldset>
+          )}
           {game.kind === "chess" && !online && (
             <fieldset>
               <legend>Jam catur</legend>
@@ -291,6 +329,7 @@ export default function Match({ id }) {
           {game.kind === "ladder" && <Ladder key={round} {...props} />}
           {game.kind === "pig" && <Pig key={round} {...props} />}
           {game.kind === "memory" && <Memory key={round} {...props} />}
+          {game.kind === "drive" && <Drive key={round} {...props} />}
           {(game.kind === "sumo" || game.kind === "race") && <Arena key={round} kind={game.kind} {...props} />}
           {online ? <button className="plain" onClick={leave}>Keluar dari room</button> : <button className="plain" onClick={() => setPlaying(false)}>Berhenti dan ganti mode</button>}
 

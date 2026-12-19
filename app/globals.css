@@ -623,3 +623,44 @@ input,select,textarea{font-size:max(16px,1rem)}
 .chess button.dark{background:linear-gradient(180deg,#b78555,#9a6a3f)}
 .chess button.picked{background:#f6d94a}
 .chess button.last{box-shadow:inset 0 0 0 100px rgba(250,204,21,.38)}
+
+/* Chess board themes. Turnamen is the tournament standard: green and cream. */
+.chess[data-board=turnamen]{background:#3b4a2f}
+.chess[data-board=turnamen] button.light{background:#eeeed2}
+.chess[data-board=turnamen] button.dark{background:#769656}
+.chess[data-board=turnamen] .light .co{color:#769656}.chess[data-board=turnamen] .dark .co{color:#eeeed2}
+.chess[data-board=turnamen] button.picked{background:#f6f669}
+.chess[data-board=turnamen] button.last{box-shadow:inset 0 0 0 100px rgba(246,246,105,.5)}
+.chess[data-board=marmer]{background:#2c2f36}
+.chess[data-board=marmer] button.light{background:linear-gradient(135deg,#f4f5f7,#d9dce3)}
+.chess[data-board=marmer] button.dark{background:linear-gradient(135deg,#8b93a6,#646c80)}
+.chess[data-board=marmer] .light .co{color:#646c80}.chess[data-board=marmer] .dark .co{color:#f4f5f7}
+.chess[data-board=biru]{background:#172554}
+.chess[data-board=biru] button.light{background:#dbe4f3}
+.chess[data-board=biru] button.dark{background:#5b76ad}
+.chess[data-board=biru] .light .co{color:#5b76ad}.chess[data-board=biru] .dark .co{color:#dbe4f3}
+
+.ranks{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ranks li{display:grid;grid-template-columns:2.2rem 1fr auto auto;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:var(--glass);border:1px solid var(--line)}
+.ranks li:nth-child(-n+3) b{color:var(--accent)}
+.ranks li.me{border-color:var(--accent)}
+.ranks em{font-style:normal;font-size:.8rem;opacity:.75}
+.ranks strong{font:400 1.2rem "Russo One",sans-serif}
+@media (max-width:380px){.ranks em{display:none}.ranks li{grid-template-columns:2rem 1fr auto}}
+
+/* Joystick for the free-steering race. */
+.sticks{display:grid;gap:14px;width:100%;justify-items:center}
+.sticks.n2{grid-template-columns:1fr 1fr}
+.stickbox{display:grid;justify-items:center;gap:6px;text-align:center}
+.stickbox small{max-width:16ch;font-size:.72rem;opacity:.8;line-height:1.25}
+.stick{position:relative;width:132px;height:132px;border-radius:50%;touch-action:none;user-select:none;-webkit-user-select:none;
+  background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.14),rgba(0,0,0,.35));border:3px solid var(--c);box-shadow:inset 0 6px 14px rgba(0,0,0,.5),0 0 0 6px color-mix(in srgb,var(--c) 22%,transparent)}
+.stick::before{content:"";position:absolute;inset:50% 8px auto;height:2px;background:rgba(255,255,255,.2)}
+.knob{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 70%,#fff),var(--c));box-shadow:0 6px 0 rgba(0,0,0,.35),0 10px 14px rgba(0,0,0,.4);pointer-events:none}
+.knob .chip{width:38px;height:38px}
+
+.helpbox{border-radius:14px;border:1px solid var(--line);background:var(--glass);padding:0 14px}
+.helpbox summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+.helpbox[open]{padding-bottom:12px}
+.helpbox p{margin:0 0 8px;opacity:.9}
+.helpbox ol{margin:0;padding-left:1.2rem;display:grid;gap:4px}

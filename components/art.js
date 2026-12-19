@@ -183,3 +183,20 @@ Object.assign(art, {
   terbalik5: boardArt(["aobob", "obaoo", "oaoao", "ooboo", "booao"], { heads: true, square: true }),
   gomoku7: boardArt(["ooooooo", "ooaoooo", "oobaooo", "ooobaoo", "oooobao", "ooooooo"], { heads: true }),
 });
+
+function WheelArt() {
+  return (
+    <svg viewBox="0 0 210 180" aria-hidden="true">
+      <path d="M20 150C70 150 60 60 105 60S150 20 195 30" fill="none" stroke="#fff" strokeOpacity=".22" strokeWidth="30" strokeLinecap="round" />
+      <path d="M20 150C70 150 60 60 105 60S150 20 195 30" fill="none" stroke="#fff" strokeOpacity=".55" strokeWidth="1.5" strokeDasharray="6 8" />
+      <g className="float">
+        <circle cx="105" cy="92" r="46" fill="none" stroke="#0b1730" strokeWidth="14" />
+        <circle cx="105" cy="92" r="46" fill="none" stroke="#fff" strokeWidth="9" />
+        <path d="M105 92V138M105 92L66 78M105 92L144 78" stroke="#fff" strokeWidth="8" strokeLinecap="round" />
+        <circle cx="105" cy="92" r="12" fill="#ff7a1a" stroke="#0b1730" strokeWidth="4" />
+      </g>
+      <Face who={0} x={30} y={30} size={40} />
+    </svg>
+  );
+}
+art.setir = WheelArt;

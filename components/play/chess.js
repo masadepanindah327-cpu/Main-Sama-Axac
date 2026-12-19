@@ -14,6 +14,8 @@ const SHAPES = {
   q: { body: ["M12 34l-3.500-18 7.500 7.500 3.500-11 3.500 11 3.500-11 3.500 11 7.500-7.500L33 34z", "M13 34h19v3H13z"], dot: [[8.500, 14.500], [15.500, 9.500], [22.500, 7.500], [29.500, 9.500], [36.500, 14.500]], dotR: 2.300 },
   k: { body: ["M13 35c-4.500-5.500-5.500-13 .500-15.500 3.500-1.200 6.500.800 9 4 2.500-3.200 5.500-5.200 9-4 6 2.500 5 10 .500 15.500z"], head: ["M21 2.500h3V5.500h3v3h-3V11.500h-3V8.500h-3v-3h3z"], line: ["M22.500 12.500v10"] },
 };
+export const BOARDS = [["turnamen", "Turnamen"], ["kayu", "Kayu"], ["marmer", "Marmer"], ["biru", "Biru"]];
+export const boardTheme = () => { try { return localStorage.getItem("papan") || "turnamen"; } catch { return "turnamen"; } };
 const NAMES = { p: "pion", r: "benteng", n: "kuda", b: "gajah", q: "ratu", k: "raja" };
 
 const Piece = ({ type, color }) => {
@@ -160,7 +162,7 @@ export default function ChessBoard({ names, bot, onEnd, net, round = 0, clock = 
       {clock > 0 && !net && <Clock left={left[1]} name={names[1]} active={turn === 1 && !over && history.length > 0} />}
       <Tray pieces={taken.filter((t) => t.color === "b")} label={`Bidak hitam yang dimakan ${names[0]}`} />
       <Defs />
-      <div className="grid chess" style={{ "--w": 8 }}>
+      <div className="grid chess" data-board={boardTheme()} style={{ "--w": 8 }}>
         {game.board().flatMap((row, r) => row.map((p, c) => {
           const square = "abcdefgh"[c] + (8 - r);
           const can = moves.some((m) => m.to === square);

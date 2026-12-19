@@ -12,7 +12,7 @@ const KEYS = ["q", "p", "z", "m"];
 const CENTER_Y = (Math.min(...points.map((p) => p.y)) + Math.max(...points.map((p) => p.y))) / 2;
 
 const paths = new Map();
-function drawHead(ctx, who, x, y, size, mood) {
+export function drawHead(ctx, who, x, y, size, mood) {
   ctx.save();
   ctx.translate(x - size / 2, y - size / 2);
   ctx.scale(size / 100, size / 100);
@@ -26,7 +26,7 @@ function drawHead(ctx, who, x, y, size, mood) {
   ctx.restore();
 }
 
-const ball = (ctx, x, y, r, color, width = 3) => {
+export const ball = (ctx, x, y, r, color, width = 3) => {
   ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
   if (width) { ctx.strokeStyle = INK; ctx.lineWidth = width; ctx.stroke(); }
 };
