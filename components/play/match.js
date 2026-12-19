@@ -8,6 +8,7 @@ import Grid from "./grid";
 import ChessBoard, { BOARDS, boardTheme } from "./chess";
 import Arena from "./arena";
 import Drive from "./drive";
+import Chase from "./chase";
 import { TRACKS } from "../../lib/drive";
 import Quick from "./quick";
 import { SoundToggle } from "../sound";
@@ -26,6 +27,9 @@ const HOW = {
   chess: ["Ketuk bidak sendiri, titik hijau muncul.", "Ketuk titik untuk jalan.", "Skak mat raja lawan untuk menang."],
   board: ["Giliran kamu dan lawan bergantian.", "Ketuk kotak yang menyala untuk jalan.", "Cek aturan singkat di atas untuk cara menang."],
   sumo: ["Bidikan berputar sendiri. Tahan tombolmu untuk mengisi tenaga, bidikan melambat.", "Lepas tombol saat menghadap lawan: kamu meluncur. Makin penuh cincin, makin keras.", "Dorong lawan keluar ring. Yang terakhir tersisa dapat poin."],
+  koin: ["Geser joystick ke arah koin yang muncul.", "Koin acak, jadi cepat ganti arah.", "Duluan delapan koin dapat poin."],
+  kejar: ["Lingkaran merah menandai yang jaga.", "Kalau kamu jaga, sentuh lawan untuk mengoper.", "Setelah 30 detik, yang paling sebentar jaga dapat poin."],
+  hindar: ["Bola merah datang dari semua sisi.", "Geser joystick untuk menyingkir, jangan kena.", "Yang bertahan paling lama dapat poin."],
   drive: ["Mobil jalan sendiri. Geser joystick ke kiri atau kanan untuk membelok.", "Tarik joystick ke bawah untuk mengerem sebelum tikungan tajam. Keluar jalan bikin mobil lambat.", "Selesaikan dua putaran duluan untuk dapat poin."],
   race: ["Ketuk tombol kamu cepat supaya mobil melaju.", "Hindari rintangan, lewati garis finis duluan.", "Tiga ronde, poin terbanyak menang."],
   quick: ["Tunggu soal muncul di layar.", "Kalau jawabannya benar, ketuk tombol kamu secepatnya.", "Salah ketuk berarti kamu kena pusing. Yang tercepat dapat poin."],
@@ -220,7 +224,7 @@ export default function Match({ id }) {
         <details className="helpbox">
           <summary>Cara main</summary>
           <p>{game.rules}</p>
-          <ol>{(HOW[game.kind] || HOW.board).map((t, i) => <li key={i}>{t}</li>)}</ol>
+          <ol>{(HOW[game.id] || HOW[game.kind] || HOW.board).map((t, i) => <li key={i}>{t}</li>)}</ol>
         </details>
       )}
 
@@ -243,7 +247,7 @@ export default function Match({ id }) {
             </p>
           )}
           <ol className="how" aria-label="Cara main">
-            {(HOW[game.kind] || HOW.board).map((t, i) => <li key={i} style={{ "--i": i }}>{t}</li>)}
+            {(HOW[game.id] || HOW[game.kind] || HOW.board).map((t, i) => <li key={i} style={{ "--i": i }}>{t}</li>)}
           </ol>
           {!online && (
             <fieldset className="roster">
@@ -330,6 +334,7 @@ export default function Match({ id }) {
           {game.kind === "pig" && <Pig key={round} {...props} />}
           {game.kind === "memory" && <Memory key={round} {...props} />}
           {game.kind === "drive" && <Drive key={round} {...props} />}
+          {game.kind === "chase" && <Chase key={round} id={game.id} {...props} />}
           {(game.kind === "sumo" || game.kind === "race") && <Arena key={round} kind={game.kind} {...props} />}
           {online ? <button className="plain" onClick={leave}>Keluar dari room</button> : <button className="plain" onClick={() => setPlaying(false)}>Berhenti dan ganti mode</button>}
 

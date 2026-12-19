@@ -200,3 +200,10 @@ function WheelArt() {
   );
 }
 art.setir = WheelArt;
+
+const chaseArt = (inner) => function ChaseArt() {
+  return <svg viewBox="0 0 210 180" aria-hidden="true">{inner}<g className="float"><Face who={0} x={50} y={96} size={46} /><Face who={1} x={138} y={60} size={46} /></g></svg>;
+};
+art.koin = chaseArt(<g fill="#fbbf24" stroke="#92400e" strokeWidth="3"><ellipse cx="150" cy="130" rx="14" ry="18" /><ellipse cx="82" cy="40" rx="12" ry="16" /><ellipse cx="30" cy="150" rx="10" ry="14" /></g>);
+art.kejar = chaseArt(<g fill="none" stroke="#ef4444" strokeWidth="6"><circle cx="73" cy="119" r="38" strokeDasharray="10 8" /></g>);
+art.hindar = chaseArt(<g fill="#ef4444" stroke="#7f1d1d" strokeWidth="3"><circle cx="30" cy="40" r="13" /><circle cx="170" cy="140" r="13" /><circle cx="115" cy="150" r="13" /></g>);

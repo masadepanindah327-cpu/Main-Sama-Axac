@@ -91,7 +91,7 @@ function draw(ctx, size, w, cam, puffs) {
 }
 
 // A thumb stick: push left or right to steer, pull down to brake.
-function Stick({ who, name, onChange, disabled }) {
+export function Stick({ who, name, onChange, disabled, hint }) {
   const base = useRef(null), [knob, setKnob] = useState([0, 0]);
   function move(e) {
     const r = base.current.getBoundingClientRect(), rad = r.width / 2;
@@ -99,9 +99,9 @@ function Stick({ who, name, onChange, disabled }) {
     const d = Math.hypot(dx, dy);
     if (d > rad) { dx = (dx / d) * rad; dy = (dy / d) * rad; }
     setKnob([dx, dy]);
-    onChange({ x: Math.abs(dx / rad) < 0.12 ? 0 : dx / rad, brake: dy / rad > 0.6 });
+    onChange({ x: Math.abs(dx / rad) < 0.12 ? 0 : dx / rad, y: Math.abs(dy / rad) < 0.12 ? 0 : dy / rad, brake: dy / rad > 0.6 });
   }
-  const release = () => { setKnob([0, 0]); onChange({ x: 0, brake: false }); };
+  const release = () => { setKnob([0, 0]); onChange({ x: 0, y: 0, brake: false }); };
   return (
     <div className="stickbox" style={{ "--c": CAST[who].color }}>
       <div ref={base} className="stick" role="group" aria-label={`Joystick ${name}`} onContextMenu={(e) => e.preventDefault()}
@@ -110,7 +110,7 @@ function Stick({ who, name, onChange, disabled }) {
         onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release}>
         <span className="knob" style={{ transform: `translate(${knob[0]}px, ${knob[1]}px)` }}><Head who={who} className="chip" /></span>
       </div>
-      <small>{name}: geser kiri kanan untuk belok, tarik ke bawah untuk rem</small>
+      <small>{hint || `${name}: geser kiri kanan untuk belok, tarik ke bawah untuk rem`}</small>
     </div>
   );
 }
