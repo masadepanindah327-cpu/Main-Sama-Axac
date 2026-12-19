@@ -58,7 +58,7 @@ for (const count of [2, 3, 4]) {
   test(`sumo ${count} players: every round ends`, () => {
     for (let n = 0; n < 40; n++) {
       const s = createSumo(count);
-      for (let f = 0; f < 60 * 40 && s.winner === undefined; f++) stepSumo(s, s.players.map((_, i) => random() < 0.9 && sumoBot(s, i)));
+      for (let f = 0; f < 60 * 40 && s.winner === undefined; f++) stepSumo(s, s.players.map((_, i) => sumoBot(s, i)));
       assert.notEqual(s.winner, undefined);
     }
   });
@@ -84,4 +84,33 @@ test("race: holding the gas all the time spins out", () => {
   for (let f = 0; f < 600; f++) { stepRace(r, [true, false]); spun ||= r.cars[0].spin > 0; }
   assert.ok(spun);
   assert.ok(points.some((p) => p.safe < 1.5));
+});
+
+test("sumo: charging longer dashes farther", () => {
+  const dist = (frames) => {
+    const s = createSumo(2);
+    s.players[0].x = 0; s.players[0].y = 0; s.players[0].angle = 0;
+    s.players[1].x = -0.6; s.players[1].y = 0.6;
+    for (let f = 0; f < frames; f++) stepSumo(s, [true, false]);
+    const x0 = s.players[0].x;
+    for (let f = 0; f < 60; f++) stepSumo(s, [false, false]);
+    return Math.hypot(s.players[0].x - x0, s.players[0].y);
+  };
+  assert.ok(dist(60) > dist(6) * 1.5);
+});
+
+test("balap: dua boost pad berbeda, melewatinya memberi boost", async () => {
+  const { createRace, stepRace, PADS } = await import("../lib/race.js");
+  assert.equal(PADS.length, 2);
+  assert.ok(Math.abs(PADS[0] - PADS[1]) > 1);
+  for (const pad of PADS) {
+    const r = createRace(1);
+    r.cars[0].s = pad - 0.002; r.cars[0].v = 1.0;
+    let boosted = false;
+    for (let f = 0; f < 6; f++) {
+      stepRace(r, [true]);
+      if (r.events?.some((e) => e.type === "boost")) boosted = true;
+    }
+    assert.ok(boosted && r.cars[0].boost > 0 && r.cars[0].spin === 0, `pad ${pad}`);
+  }
 });

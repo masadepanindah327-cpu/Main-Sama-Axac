@@ -20,7 +20,7 @@ import { openNet, readSeat, clearSeat, roomState, hostSet, leaveRoom } from "../
 const HOW = {
   chess: ["Ketuk bidak sendiri, titik hijau muncul.", "Ketuk titik untuk jalan.", "Skak mat raja lawan untuk menang."],
   board: ["Giliran kamu dan lawan bergantian.", "Ketuk kotak yang menyala untuk jalan.", "Cek aturan singkat di atas untuk cara menang."],
-  sumo: ["Dorong lawan keluar dari ring.", "Tahan tombol kamu untuk menabrak, lepas untuk diam.", "Yang terakhir tersisa dapat poin."],
+  sumo: ["Bidikan berputar sendiri. Tahan tombolmu untuk mengisi tenaga, bidikan melambat.", "Lepas tombol saat menghadap lawan: kamu meluncur. Makin penuh cincin, makin keras.", "Dorong lawan keluar ring. Yang terakhir tersisa dapat poin."],
   race: ["Ketuk tombol kamu cepat supaya mobil melaju.", "Hindari rintangan, lewati garis finis duluan.", "Tiga ronde, poin terbanyak menang."],
   quick: ["Tunggu soal muncul di layar.", "Kalau jawabannya benar, ketuk tombol kamu secepatnya.", "Salah ketuk berarti kamu kena pusing. Yang tercepat dapat poin."],
   tap: ["Ketuk tombol kamu sebanyak dan secepat mungkin.", "Perhatikan tanda di layar: kadang harus menunggu dulu.", "Yang paling cepat dapat poin."],
@@ -46,6 +46,7 @@ export default function Match({ id }) {
   const [level, setLvl] = useState(1);
   useEffect(() => setLvl(getLevel()), []);
   const [count, setCount] = useState(2);
+  const [clock, setClock] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [score, setScore] = useState([]);
   const [round, setRound] = useState(0);
@@ -190,6 +191,14 @@ export default function Match({ id }) {
               ))}
             </fieldset>
           )}
+          {game.kind === "chess" && !online && (
+            <fieldset>
+              <legend>Jam catur</legend>
+              {[[0, "Tanpa jam"], [3, "3 menit"], [5, "5 menit"], [10, "10 menit"]].map(([n, label]) => (
+                <label key={n}><input type="radio" name="clock" checked={clock === n} onChange={() => setClock(n)} />{label}</label>
+              ))}
+            </fieldset>
+          )}
           {game.max > 2 && (
             <fieldset>
               <legend>Jumlah pemain</legend>
@@ -210,7 +219,7 @@ export default function Match({ id }) {
             </ul>
           )}
           {game.kind === "board" && <Grid key={round} id={game.id} {...props} />}
-          {game.kind === "chess" && <ChessBoard key={round} {...props} />}
+          {game.kind === "chess" && <ChessBoard key={round} {...props} clock={clock} />}
           {game.kind === "quick" && <Quick key={round} id={game.id} {...props} />}
           {game.kind === "tap" && <Tap key={round} id={game.id} {...props} />}
           {game.kind === "ladder" && <Ladder key={round} {...props} />}

@@ -483,3 +483,14 @@ fieldset input{accent-color:var(--accent);width:18px;height:18px}
 .wait{opacity:.6}
 .lobby input{min-height:48px}
 .lobby{--tile:linear-gradient(155deg,#0e7490,#164e63)}
+
+.chess button{touch-action:none;user-select:none;-webkit-user-select:none}
+.ghost{position:fixed;z-index:20;width:64px;height:64px;margin:-32px 0 0 -32px;pointer-events:none;filter:drop-shadow(0 8px 6px rgba(0,0,0,.4));scale:1.15}
+.ghost .man{width:100%;height:100%}
+.chess button.picked .man{opacity:.45}
+.moves{list-style:none;margin:6px 0 0;padding:6px 8px;display:flex;gap:10px;overflow-x:auto;white-space:nowrap;border-radius:12px;background:var(--glass);border:1px solid var(--line);font-variant-numeric:tabular-nums}
+.moves i{font-style:normal;opacity:.6;margin-right:3px}
+.clock{display:flex;justify-content:space-between;align-items:center;margin:4px 0;padding:6px 12px;border-radius:12px;background:var(--glass);border:1px solid var(--line)}
+.clock b{font-size:1.4rem;font-variant-numeric:tabular-nums}
+.clock.on{border-color:var(--accent)}
+.clock.low b{color:#ef4444}

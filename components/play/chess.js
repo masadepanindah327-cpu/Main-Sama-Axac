@@ -18,18 +18,23 @@ const Piece = ({ type, color }) => (
   <svg viewBox="0 0 45 45" aria-hidden="true" className={`man ${color}`}><path d={SHAPES[type]} /></svg>
 );
 
+const mmss = (s) => `${Math.floor(Math.ceil(s) / 60)}:${String(Math.ceil(s) % 60).padStart(2, "0")}`;
+function Clock({ left, name, active }) {
+  return <p className={`clock ${active ? "on" : ""} ${left <= 10 ? "low" : ""}`} aria-label={`Jam ${name}`}><span>{name}</span><b>{mmss(left)}</b></p>;
+}
+
 const WORTH = { p: 1, n: 3, b: 3, r: 5, q: 9 };
 function Tray({ pieces, label }) {
   const lead = pieces.reduce((n, p) => n + (WORTH[p.type] || 0), 0);
   return (
     <p className="tray" aria-label={`${label}: ${pieces.length}`}>
-      {pieces.length === 0 ? <span className="none">belum ada</span> : pieces.map((p, i) => <Piece key={i} type={p.type} color={p.color} />)}
+      {pieces.map((p, i) => <Piece key={i} type={p.type} color={p.color} />)}
       {lead > 0 && <b>+{lead}</b>}
     </p>
   );
 }
 
-export default function ChessBoard({ names, bot, onEnd, net, round = 0 }) {
+export default function ChessBoard({ names, bot, onEnd, net, round = 0, clock = 0 }) {
   const game = useRef(new Chess()).current;
   const [fen, setFen] = useState(game.fen());
   const [from, setFrom] = useState(null);
@@ -37,8 +42,15 @@ export default function ChessBoard({ names, bot, onEnd, net, round = 0 }) {
   const [last, setLast] = useState(null);
   const [origin, setOrigin] = useState(null);
   const [taken, setTaken] = useState([]);
+  const [history, setHistory] = useState([]);
+  const [drag, setDrag] = useState(null);
+  const dragRef = useRef(null);
+  const skipClick = useRef(false);
+  // Clock: seconds left per side. It starts after White's first move and only runs without a net.
+  const [left, setLeft] = useState([clock * 60, clock * 60]);
+  const timeUp = clock > 0 && (left[0] <= 0 || left[1] <= 0);
   const turn = game.turn() === "w" ? 0 : 1;
-  const over = game.isGameOver();
+  const over = game.isGameOver() || timeUp;
   const botTurn = bot && !net && turn === 1 && !over;
   const waiting = net && turn !== net.slot && !over;
   const moves = from ? game.moves({ square: from, verbose: true }) : [];
@@ -46,9 +58,11 @@ export default function ChessBoard({ names, bot, onEnd, net, round = 0 }) {
   function move(m, remote = false) {
     if (net && !remote) net.send({ from: m.from, to: m.to, promotion: m.promotion });
     const done = game.move(m);
+    setHistory(game.history());
+    sfx(done.captured ? "take" : done.flags.includes("k") || done.flags.includes("q") ? "castle" : null);
     if (done.captured) setTaken((t) => [...t, { type: done.captured, color: done.color === "w" ? "b" : "w" }]);
     setOrigin(m.from);
-    sfx(game.isCheckmate() ? "wrong" : game.inCheck() ? "ding" : "place");
+    if (game.isCheckmate()) sfx("win"); else if (game.inCheck()) sfx("ding"); else if (!done.captured && !done.flags.includes("k") && !done.flags.includes("q")) sfx("place");
     setFrom(null); setPromo(null); setLast(m.to); setFen(game.fen());
   }
 
@@ -68,32 +82,68 @@ export default function ChessBoard({ names, bot, onEnd, net, round = 0 }) {
     return () => clearTimeout(timer);
   }, [fen, botTurn]);
 
+  // The side to move loses seconds once the game is under way.
+  useEffect(() => {
+    if (!clock || net || over || history.length === 0) return;
+    const id = setInterval(() => setLeft((l) => l.map((v, i) => (i === turn ? Math.max(0, v - 0.25) : v))), 250);
+    return () => clearInterval(id);
+  }, [clock, turn, over, history.length]);
+  useEffect(() => { if (clock && !net && !over && history.length && left[turn] > 0 && left[turn] <= 10 && Math.abs(left[turn] % 1) < 0.01) sfx("tick"); }, [left]);
+
   useEffect(() => {
     if (!over) return;
-    const timer = setTimeout(() => onEnd(game.isCheckmate() ? 1 - turn : null), 1600);
+    const timer = setTimeout(() => onEnd(timeUp ? (left[0] <= 0 ? 1 : 0) : game.isCheckmate() ? 1 - turn : null), 1600);
     return () => clearTimeout(timer);
   }, [over]);
 
+  // Dragging: press an own piece, move, and release over a square. A short tap still works as before.
+  function press(e, square, p) {
+    if (e.button > 0 || botTurn || waiting || over || !p || p.color !== game.turn()) return;
+    dragRef.current = { square, x: e.clientX, y: e.clientY, moved: false, piece: p };
+    skipClick.current = false;
+    const move_ = (ev) => {
+      const d = dragRef.current;
+      if (!d) return;
+      if (!d.moved && Math.hypot(ev.clientX - d.x, ev.clientY - d.y) > 8) { d.moved = true; setFrom(d.square); }
+      if (d.moved) setDrag({ x: ev.clientX, y: ev.clientY, piece: d.piece });
+    };
+    const up = (ev) => {
+      removeEventListener("pointermove", move_); removeEventListener("pointerup", up); removeEventListener("pointercancel", up);
+      const d = dragRef.current; dragRef.current = null; setDrag(null);
+      if (!d?.moved) return;
+      skipClick.current = true;
+      const over_ = document.elementFromPoint(ev.clientX, ev.clientY)?.closest("[data-square]")?.dataset.square;
+      const legal = game.moves({ square: d.square, verbose: true }).filter((m) => m.to === over_);
+      if (legal.length > 1) { setFrom(d.square); setPromo(over_); }
+      else if (legal.length) move(legal[0]);
+      else setFrom(null);
+    };
+    addEventListener("pointermove", move_); addEventListener("pointerup", up); addEventListener("pointercancel", up);
+  }
+
   function tap(square) {
+    if (skipClick.current) { skipClick.current = false; return; }
     const found = moves.filter((m) => m.to === square);
     if (found.length > 1) setPromo(square);
     else if (found.length) move(found[0]);
     else setFrom(game.get(square)?.color === game.turn() ? square : null);
   }
 
-  const status = game.isCheckmate() ? `Skakmat! ${names[1 - turn]} menang` : over ? "Remis"
-    : botTurn ? "Bot berpikir" : waiting ? `Menunggu ${names[turn]}` : `${game.inCheck() ? "Skak! " : ""}Giliran ${names[turn]} (${turn ? "hitam" : "putih"})`;
+  const status = timeUp ? `Waktu habis! ${names[left[0] <= 0 ? 1 : 0]} menang` : game.isCheckmate() ? `Skakmat! ${names[1 - turn]} menang` : over ? "Remis"
+    : timeUp ? `Waktu habis! ${names[left[0] <= 0 ? 1 : 0]} menang` : botTurn ? "Bot berpikir" : waiting ? `Menunggu ${names[turn]}` : `${game.inCheck() ? "Skak! " : ""}Giliran ${names[turn]} (${turn ? "hitam" : "putih"})`;
 
   return (
     <>
       <p className="status" role="status">{status}</p>
+      {clock > 0 && !net && <Clock left={left[1]} name={names[1]} active={turn === 1 && !over && history.length > 0} />}
       <Tray pieces={taken.filter((t) => t.color === "b")} label={`Bidak hitam yang dimakan ${names[0]}`} />
       <div className="grid chess" style={{ "--w": 8 }}>
         {game.board().flatMap((row, r) => row.map((p, c) => {
           const square = "abcdefgh"[c] + (8 - r);
           const can = moves.some((m) => m.to === square);
           return (
-            <button key={square} disabled={botTurn || waiting || over} onClick={() => tap(square)}
+            <button key={square} data-square={square} disabled={botTurn || waiting || over} onClick={() => tap(square)}
+              onPointerDown={(e) => press(e, square, p)}
               className={`${(r + c) % 2 ? "dark" : "light"} ${from === square ? "picked" : ""} ${can ? "hint" : ""} ${last === square || origin === square ? "last" : ""} ${can && p ? "take" : ""}`}
               aria-label={`${square}${p ? ` ${NAMES[p.type]} ${p.color === "w" ? "putih" : "hitam"}` : ""}`}>
               {p && <Piece type={p.type} color={p.color} />}
@@ -102,6 +152,13 @@ export default function ChessBoard({ names, bot, onEnd, net, round = 0 }) {
         }))}
       </div>
       <Tray pieces={taken.filter((t) => t.color === "w")} label={`Bidak putih yang dimakan ${names[1]}`} />
+      {clock > 0 && !net && <Clock left={left[0]} name={names[0]} active={turn === 0 && !over && history.length > 0} />}
+      {history.length > 0 && (
+        <ol className="moves" aria-label="Daftar langkah" ref={(el) => el && (el.scrollLeft = el.scrollWidth)}>
+          {history.map((san, i) => <li key={i}>{i % 2 === 0 && <i>{i / 2 + 1}.</i>}{san}</li>)}
+        </ol>
+      )}
+      {drag && <span className="ghost" style={{ left: drag.x, top: drag.y }}><Piece type={drag.piece.type} color={drag.piece.color} /></span>}
       {promo && (
         <div className="promo" role="group" aria-label="Pilih bidak promosi">
           <span>Pion jadi</span>

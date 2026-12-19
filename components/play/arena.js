@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { createSumo, stepSumo, sumoBot } from "../../lib/sumo";
-import { createRace, stepRace, raceBot, points, pointAt, LENGTH, LAPS } from "../../lib/race";
+import { createRace, stepRace, raceBot, points, pointAt, LENGTH, LAPS, PADS } from "../../lib/race";
 import { CAST, INK, face } from "../../lib/cast";
 import { Head } from "../pieces";
 import { sfx } from "../../lib/sound";
@@ -67,6 +67,11 @@ function drawSumo(ctx, size, s, input, fallen) {
       return;
     }
     ball(ctx, x, y + r * 0.35, r * 0.95, "rgba(60,30,0,.22)", 0);
+    if (p.charge > 0.02) {
+      // Charge ring fills as the dash gets stronger.
+      ctx.strokeStyle = p.charge > 0.95 ? "#fde047" : COLORS[i]; ctx.lineWidth = 5; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.arc(x, y, r * 1.45, -Math.PI / 2, -Math.PI / 2 + p.charge * Math.PI * 2); ctx.stroke();
+    }
     if (input[i]) for (const k of [1, 2]) ball(ctx, x - Math.cos(p.angle) * r * (1 + k * 0.45), y - Math.sin(p.angle) * r * (1 + k * 0.45), r * (0.34 - k * 0.08), "rgba(255,248,230,.85)", 0);
     wrestler(ctx, i, x, y, r, p.angle, input[i], s.winner === i ? "senang" : "biasa");
     ctx.fillStyle = INK; ctx.beginPath();
@@ -113,6 +118,15 @@ function drawRace(ctx, size, race) {
     ctx.fillStyle = "#fb923c"; ctx.beginPath(); ctx.moveTo(x, y - 6); ctx.lineTo(x + 4, y + 3); ctx.lineTo(x - 4, y + 3); ctx.fill();
     ctx.fillStyle = "#fff"; ctx.fillRect(x - 2.5, y - 1, 5, 2);
   });
+  // Boost pads: green chevrons on the road.
+  for (const pad of PADS) {
+    const p = pointAt(pad);
+    for (const k of [-1, 0, 1]) {
+      const q = pointAt(pad + k * 0.05), [bx, by] = at(q, 0);
+      ctx.save(); ctx.translate(bx, by); ctx.rotate(q.angle); ctx.strokeStyle = "#4ade80"; ctx.lineWidth = 4; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(-5, -8); ctx.lineTo(3, 0); ctx.lineTo(-5, 8); ctx.stroke(); ctx.restore();
+    }
+  }
   const [sx, sy] = at(points[0], 0), cell = size * 0.0122;
   for (let k = 0; k < 10; k++) for (let j = 0; j < 2; j++) {
     ctx.fillStyle = (k + j) % 2 ? "#05070d" : "#fff";
@@ -125,6 +139,15 @@ function drawRace(ctx, size, race) {
     ctx.save(); ctx.translate(x, y); ctx.rotate(p.angle + (c.spin ? c.spin * 14 : 0)); car(ctx, i, size); ctx.restore();
     heads.push([i, x, y, c.spin ? "pusing" : race.winner === i ? "senang" : "biasa"]);
   });
+  // Speed lines streak in from the edges when anyone is flying.
+  const top = Math.max(...race.cars.map((c) => c.v));
+  if (top > 1.05) {
+    ctx.strokeStyle = `rgba(255,255,255,${Math.min(0.5, (top - 1.05) * 1.2)})`; ctx.lineWidth = 2;
+    for (let k = 0; k < 16; k++) {
+      const ang = (k / 16) * Math.PI * 2 + 0.2, phase = ((race.t * 2.4 + k * 0.37) % 1), r0 = size * (0.46 - phase * 0.06), r1 = r0 + size * 0.05 * top;
+      ctx.beginPath(); ctx.moveTo(mid + Math.cos(ang) * r0, mid + Math.sin(ang) * r0); ctx.lineTo(mid + Math.cos(ang) * r1, mid + Math.sin(ang) * r1); ctx.stroke();
+    }
+  }
   // Drivers stay upright and are drawn last so no car hides another driver.
   for (const [i, x, y, mood] of heads) drawHead(ctx, i, x, y - 3, size * 0.072, mood);
 }
@@ -137,6 +160,7 @@ export default function Arena({ kind, names, bot, onEnd }) {
   const pausedRef = useRef(false);
   pausedRef.current = paused;
   const [laps, setLaps] = useState(names.map(() => 0));
+  const [ranks, setRanks] = useState(names.map(() => 1));
   const [down, setDown] = useState([false, false, false, false]);
 
   const isBot = (i) => bot && i > 0;
@@ -158,7 +182,22 @@ export default function Arena({ kind, names, bot, onEnd }) {
     // Physics runs at a fixed 60 Hz; drawing blends the last two steps so 90 and 120 Hz screens stay smooth.
     const lerp = (a, b, t) => a + (b - a) * t;
     const turn = (a, b, t) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * t;
-    let before = null;
+    let before = null, freeze = 0;
+    const sparks = [];
+    const burst = (x, y, power, color) => {
+      for (let k = 0; k < 8 + power * 14; k++) {
+        const ang = Math.random() * Math.PI * 2, sp = 0.4 + Math.random() * (0.8 + power * 1.4);
+        sparks.push({ x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, life: 0.35 + Math.random() * 0.3, max: 0.65, color });
+      }
+    };
+    const shakeCanvas = () => { el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); };
+    const juice = () => {
+      for (const e of world.events || []) {
+        if (e.type === "hit") { burst(e.x, e.y, e.power, "#fff8e6"); sfx("clash"); freeze = 0.04 + e.power * 0.08; if (e.power > 0.5) shakeCanvas(); }
+        else if (e.type === "dash" && e.power > 0.15) { burst(e.x, e.y, e.power * 0.4, "#f6e2ae"); sfx("dash"); }
+      }
+      if (world.events) world.events.length = 0;
+    };
     const snapshot = () => (kind === "sumo"
       ? world.players.map((p) => ({ x: p.x, y: p.y, angle: p.angle }))
       : world.cars.map((c) => c.s));
@@ -179,13 +218,16 @@ export default function Arena({ kind, names, bot, onEnd }) {
           setCount(shown);
         }
         else pool += gap;
+        // A strong hit freezes the game for a few frames so it feels heavy.
+        if (freeze > 0) { freeze -= gap; pool = 0; }
         while (pool >= 1 / 60) {
           pool -= 1 / 60;
           before = snapshot();
           input = names.map((_, i) => (bot && i > 0
-            ? (kind === "sumo" ? sumoBot(world, i) && Math.random() < byLevel(0.5, 0.8, 0.95) : raceBot(world, i))
+            ? (kind === "sumo" ? sumoBot(world, i) : raceBot(world, i))
             : held.current[i]));
           (kind === "sumo" ? stepSumo : stepRace)(world, input);
+          if (kind === "sumo") { juice(); if (freeze > 0) break; }
         }
       }
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -193,7 +235,26 @@ export default function Arena({ kind, names, bot, onEnd }) {
       const view = blend(paused_() ? 1 : Math.min(1, pool * 60));
       if (kind === "sumo") drawSumo(ctx, size, view, input, fallen);
       else drawRace(ctx, size, view);
+      if (kind === "sumo") {
+        const unit = size * 0.46, mid = size / 2;
+        for (let k = sparks.length - 1; k >= 0; k--) {
+          const sp = sparks[k];
+          sp.life -= gap; sp.x += sp.vx * gap; sp.y += sp.vy * gap;
+          if (sp.life <= 0) { sparks.splice(k, 1); continue; }
+          ctx.globalAlpha = Math.min(1, sp.life / sp.max * 1.6); ctx.fillStyle = sp.color;
+          ctx.beginPath(); ctx.arc(mid + sp.x * unit, mid + sp.y * unit, 3.5, 0, 7); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
       if (fallen.hit) { fallen.hit = false; el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); }
+      if (kind === "race") {
+        for (const e of world.events || []) if (e.type === "boost" && !(bot && e.who > 0)) sfx("dash");
+        if (world.events) world.events.length = 0;
+        const order = world.cars.map((c, i) => [c.s, i]).sort((x, y) => y[0] - x[0]);
+        const next = world.cars.map((_, i) => order.findIndex(([, j]) => j === i) + 1);
+        setRanks((old) => (next.join() === old.join() ? old : next));
+        if (world.cars.some((c) => c.spin > 1.05)) shakeCanvas();
+      }
       if (kind === "race") setLaps((old) => {
         const next = world.cars.map((c) => Math.min(LAPS, Math.floor(c.s / LENGTH) + 1));
         return next.join() === old.join() ? old : next;
@@ -218,7 +279,7 @@ export default function Arena({ kind, names, bot, onEnd }) {
 
   return (
     <div className="arena">
-      <p className="status" role="status">{count > 0 ? `Siap-siap ${count}` : paused ? "Dijeda" : kind === "sumo" ? "Dorong!" : "Gas!"}</p>
+      <p className="status" role="status">{count > 0 ? `Siap-siap ${count}` : paused ? "Dijeda" : kind === "sumo" ? "Tahan isi tenaga, lepas untuk dash" : "Gas!"}</p>
       <canvas ref={canvas} role="img" aria-label={kind === "sumo" ? "Arena sumo" : "Lintasan balap"} />
       <button className="plain" onClick={() => setPaused(!paused)}>{paused ? "Lanjutkan" : "Jeda"}</button>
       <div className="pads">
@@ -228,8 +289,8 @@ export default function Arena({ kind, names, bot, onEnd }) {
             onPointerUp={() => hold(i, false)} onPointerCancel={() => hold(i, false)} onLostPointerCapture={() => hold(i, false)}
             onContextMenu={(e) => e.preventDefault()}>
             <strong><Head who={i} mood={down[i] ? "senang" : "biasa"} className="chip" /> {name}</strong>
-            <span>{isBot(i) ? "dimainkan bot" : `tahan, atau tombol ${KEYS[i].toUpperCase()}`}</span>
-            {kind === "race" && <span>putaran {laps[i]} dari {LAPS}</span>}
+            <span>{isBot(i) ? "dimainkan bot" : kind === "sumo" ? `tahan lalu lepas, atau tombol ${KEYS[i].toUpperCase()}` : `tahan, atau tombol ${KEYS[i].toUpperCase()}`}</span>
+            {kind === "race" && <span>posisi {ranks[i]}, putaran {laps[i]} dari {LAPS}</span>}
           </button>
         ))}
       </div>
