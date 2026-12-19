@@ -19,7 +19,7 @@ body{background-image:radial-gradient(90vmax 60vmax at 0% 30%,rgba(37,99,235,var
 
 /* floating pill header */
 .pill{position:sticky;top:10px;z-index:5;display:flex;align-items:center;gap:6px;width:min(1068px,calc(100% - 24px));
-  margin:10px auto 0;padding:6px 6px 6px 18px;background:var(--glass);border:1px solid var(--line);border-radius:999px;backdrop-filter:blur(14px)}
+  margin:10px auto 0;padding:6px 6px 6px 18px;background:var(--glass);border:1px solid var(--line);border-radius:999px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .pill strong{margin-right:auto;font:400 1.15rem "Russo One",sans-serif}
 .pill nav{display:none;gap:4px;margin-right:8px}
 .pill a,.pill button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:0;border-radius:999px;
@@ -30,7 +30,7 @@ kbd{font:700 .72rem "Chakra Petch",sans-serif;border:1px solid var(--line);borde
 
 /* bottom tab bar, phones only */
 .tabbar{position:fixed;z-index:5;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));display:grid;
-  grid-template-columns:repeat(4,1fr);padding:6px;background:var(--glass);border:1px solid var(--line);border-radius:22px;backdrop-filter:blur(14px)}
+  grid-template-columns:repeat(4,1fr);padding:6px;background:var(--glass);border:1px solid var(--line);border-radius:22px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .tabbar a,.tabbar button{display:grid;justify-items:center;gap:2px;min-height:52px;padding:6px 0 4px;border:0;border-radius:16px;
   background:transparent;color:var(--soft);font-weight:700;font-size:.75rem;text-decoration:none;transition:scale .15s,background .2s}
 .tabbar svg{width:22px;height:22px;fill:currentColor}
@@ -73,7 +73,7 @@ h1 span{display:inline-block}
 .othello{--tile:linear-gradient(155deg,#15803d,#052e16)}
 
 footer{color:var(--soft);max-width:1100px;margin:0 auto;padding:8px 16px 110px;font-size:.875rem}
-dialog{margin:auto;border:1px solid var(--line);border-radius:22px;background:var(--glass);color:var(--ink);backdrop-filter:blur(22px)}
+dialog{margin:auto;border:1px solid var(--line);border-radius:22px;background:var(--glass);color:var(--ink);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px)}
 dialog[open]{animation:pop .22s ease-out}
 dialog::backdrop{background:rgba(2,6,16,.6)}
 .how{display:grid;gap:20px;align-items:center;margin:20px 0;padding:24px 20px;border:1px solid var(--line);border-radius:28px;background:var(--glass)}
@@ -190,7 +190,7 @@ fieldset input{accent-color:var(--accent);width:18px;height:18px}
 .promo{display:flex;align-items:center;justify-content:center;gap:8px}
 .promo button{width:56px;height:56px;padding:6px;border-radius:12px;border:0;background:#8ea4cf}
 .arena{display:grid;gap:10px;justify-items:center;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.arena canvas{width:min(100%,52svh);aspect-ratio:1;background:var(--tile);border-radius:22px}
+.arena canvas{width:min(100%,52vh);width:min(100%,52svh);aspect-ratio:1;background:var(--tile);border-radius:22px}
 .pads{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
 .pad{display:grid;gap:2px;min-height:96px;padding:10px;border-radius:18px;border:3px solid var(--c);background:var(--glass);touch-action:none}
 .pad.down{background:var(--c);color:#06101f;scale:.97}
@@ -344,7 +344,7 @@ fieldset input{accent-color:var(--accent);width:18px;height:18px}
 .grid button.blocked{background:repeating-linear-gradient(45deg,rgba(255,255,255,.2) 0 4px,transparent 4px 9px)}
 .g-rebut button,.g-tabrak button,.g-kurung button,.g-konane button,.g-jepit button{padding:2%}
 .g-jepit{gap:2px;padding:6px}
-.ladder{position:relative;display:grid;grid-template:repeat(6,1fr)/repeat(6,1fr);width:min(100%,calc(100svh - 250px),480px);min-width:280px;aspect-ratio:1;margin:0 auto;border-radius:14px;overflow:hidden;border:6px solid #14532d}
+.ladder{position:relative;display:grid;grid-template:repeat(6,1fr)/repeat(6,1fr);width:min(100%,calc(100vh - 250px),480px);width:min(100%,calc(100svh - 250px),480px);min-width:280px;aspect-ratio:1;margin:0 auto;border-radius:14px;overflow:hidden;border:6px solid #14532d}
 .sq{background:#fef3c7;color:#713f12;font-size:.75rem;font-weight:700;padding:2px 4px}
 .sq.odd{background:#a7d8b0}
 .ladder>svg{position:absolute;inset:0;width:100%;height:100%}
@@ -537,3 +537,42 @@ fieldset input{accent-color:var(--accent);width:18px;height:18px}
 .medals p{margin:0;font-size:.85rem}
 .medals span{font-size:.78rem;font-weight:700}
 .badge-new{margin:0;padding:8px 12px;border-radius:12px;background:var(--accent);color:#1c0b00;animation:pop .35s cubic-bezier(.3,1.5,.5,1)}
+
+/* Safari and iOS fixes: percentage heights inside aspect-ratio buttons collapse there, so pieces are positioned absolutely. */
+button,a,summary,[role=button]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+input,select,textarea{font-size:max(16px,1rem)}
+.grid button{position:relative}
+.grid button>.piece{position:absolute;inset:6%;width:auto;height:auto}
+.chess button>.piece{inset:4%}
+.g-othello button>.piece{inset:8%}
+.grid button>.man,.chess button>.man{position:absolute;left:4%;top:4%;width:92%;height:92%}
+.grid button>.piece>.head,.grid button>.piece>.mark{position:absolute;inset:0;width:100%;height:100%}
+
+/* In-game stage: tinted glow and drifting characters so the page behind the board is never blank. */
+.play{position:relative;isolation:isolate}
+.stagebg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;
+  background:radial-gradient(70vmax 50vmax at 15% 10%,color-mix(in srgb,var(--glowc,#38bdf8) 38%,transparent),transparent 70%),
+             radial-gradient(60vmax 45vmax at 90% 85%,color-mix(in srgb,var(--glowc2,#ff7a1a) 30%,transparent),transparent 70%)}
+.stagebg .f{position:absolute;width:min(46vw,260px);height:min(46vw,260px);opacity:.16;filter:blur(1px);animation:drift 14s ease-in-out infinite alternate}
+.stagebg .f0{left:-8%;top:14%}
+.stagebg .f1{right:-10%;top:40%;animation-duration:17s;animation-delay:-4s}
+.stagebg .f2{left:6%;bottom:-6%;animation-duration:19s;animation-delay:-8s}
+.stagebg .f3{right:4%;top:-4%;width:min(30vw,170px);height:min(30vw,170px);animation-duration:12s;animation-delay:-2s}
+@keyframes drift{from{transform:translate3d(0,0,0) rotate(-8deg)}to{transform:translate3d(18px,-34px,0) rotate(9deg)}}
+.catur{--glowc:#3b82f6;--glowc2:#1e3a8a}.sumo{--glowc:#f97316;--glowc2:#7c2d12}.balap{--glowc:#14b8a6;--glowc2:#134e4a}
+.tictactoe{--glowc:#f43f5e;--glowc2:#881337}.empat{--glowc:#0ea5e9;--glowc2:#0c4a6e}.othello{--glowc:#22c55e;--glowc2:#14532d}
+.score li{border-bottom:4px solid var(--pc,var(--line));background:linear-gradient(180deg,color-mix(in srgb,var(--pc,#fff) 14%,transparent),var(--glass))}
+.score li .head{width:46px;height:46px;margin:0 auto 2px;animation:breathe 3s ease-in-out infinite}
+.intro{display:grid;place-items:center;min-height:min(60svh,420px)}
+.intro b{font:400 clamp(5rem,28vw,9rem)/1 "Russo One",sans-serif;color:var(--accent);text-shadow:0 6px 0 rgba(0,0,0,.25);animation:zoomin .48s cubic-bezier(.2,1.4,.4,1)}
+@keyframes zoomin{from{transform:scale(2.4);opacity:0}to{transform:scale(1);opacity:1}}
+/* Board depth: raised cells that answer touch. */
+.grid{box-shadow:0 14px 30px -12px rgba(0,0,0,.55),inset 0 2px 0 rgba(255,255,255,.18)}
+.grid button{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(0,0,0,.28));box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 2px 0 rgba(0,0,0,.35);transition:transform .12s,filter .12s}
+.grid button:not(:disabled):active{transform:translateY(2px) scale(.95);filter:brightness(1.25)}
+@media (hover:hover){.grid button:not(:disabled):hover{filter:brightness(1.2)}}
+.chess button{box-shadow:none}
+.chess button.light{background:linear-gradient(180deg,#eaf0fb,#d3ddf0)}
+.chess button.dark{background:linear-gradient(180deg,#6a86bd,#516ca3)}
+.chess button.picked{background:#fde047}
+.chess{box-shadow:0 18px 36px -14px rgba(0,0,0,.6),0 0 0 4px rgba(255,255,255,.14)}

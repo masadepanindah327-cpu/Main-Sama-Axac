@@ -140,8 +140,17 @@ export default function Match({ id }) {
     }
   }, [ended, round]);
 
+  const [intro, setIntro] = useState(0);
+  useEffect(() => {
+    if (intro <= 0) return;
+    const t = setTimeout(() => setIntro((n) => n - 1), 480);
+    return () => clearTimeout(t);
+  }, [intro]);
+
   function start(asPractice = false) {
     sfx("go");
+    // Short 3-2-1 for local board and quick games; the arena games and online rooms have their own start.
+    if (!online && ["board", "chess", "quick", "tap"].includes(game.kind) && !playing) setIntro(3);
     setPractice(asPractice === true);
     if (asPractice === true) { setMode("bot"); setCount(2); }
     setScore(Array(count).fill(0));
@@ -184,6 +193,9 @@ export default function Match({ id }) {
 
   return (
     <main className={`play ${game.id}`}>
+      <div className="stagebg" aria-hidden="true">
+        {[0, 1, 2, 3].map((i) => <Head key={i} who={i} className={`f f${i}`} />)}
+      </div>
       <header>
         <Link className="plain" href="/#game">Kembali</Link>
         <h1>{game.name}</h1>
@@ -227,7 +239,7 @@ export default function Match({ id }) {
             </fieldset>
           )}
           <ul className="cast" aria-label="Pemeran">
-            {names.map((n, i) => <li key={i}><Head who={i} />{n}</li>)}
+            {names.map((n, i) => <li key={i} className={`p${i}`}><Head who={i} />{n}</li>)}
           </ul>
           <fieldset>
             <legend>Lawan siapa?</legend>
@@ -271,10 +283,11 @@ export default function Match({ id }) {
               {names.map((n, i) => <li key={i}><Head who={i} />{n}<b key={score[i]} className={score[i] ? "bump" : ""}>{score[i]}</b>{i === 0 && streak >= 2 && <span className="streak" key={streak}>Beruntun x{streak}</span>}</li>)}
             </ul>
           )}
-          {game.kind === "board" && <Grid key={round} id={game.id} {...props} />}
-          {game.kind === "chess" && <ChessBoard key={round} {...props} clock={clock} />}
-          {game.kind === "quick" && <Quick key={round} id={game.id} {...props} />}
-          {game.kind === "tap" && <Tap key={round} id={game.id} {...props} />}
+          {intro > 0 && <div className="intro" aria-live="assertive"><b key={intro}>{intro === 1 ? "Main!" : intro - 1}</b></div>}
+          {intro === 0 && game.kind === "board" && <Grid key={round} id={game.id} {...props} />}
+          {intro === 0 && game.kind === "chess" && <ChessBoard key={round} {...props} clock={clock} />}
+          {intro === 0 && game.kind === "quick" && <Quick key={round} id={game.id} {...props} />}
+          {intro === 0 && game.kind === "tap" && <Tap key={round} id={game.id} {...props} />}
           {game.kind === "ladder" && <Ladder key={round} {...props} />}
           {game.kind === "pig" && <Pig key={round} {...props} />}
           {game.kind === "memory" && <Memory key={round} {...props} />}
