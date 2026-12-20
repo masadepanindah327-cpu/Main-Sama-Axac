@@ -5,6 +5,7 @@ import { CAST } from "../../lib/cast";
 import { Head } from "../pieces";
 import { sfx } from "../../lib/sound";
 import { games } from "../../lib/games";
+import Crowd from "./crowd";
 
 const KEYS = ["q", "p", "z", "m"];
 const INKS = ["#f87171", "#60a5fa", "#4ade80", "#fde047"];
@@ -76,6 +77,7 @@ export default function Quick({ id, names, bot, onEnd }) {
       </p>
       <div className="stage" data-yes={view.card ? String(view.card.yes) : undefined}
         data-flash={done && view.winner !== null ? "win" : outCount ? "bad" : undefined}>
+        <Crowd n={names.length} out={view.out} winner={view.winner} live={view.count === 0 && !done} />
         {done && view.winner !== null && <b className="burst" aria-hidden="true">{names[view.winner]} dapat!</b>}
         {view.count > 0 && <div className="wait"><b key={view.count}>{view.count}</b><p>{rule}</p></div>}
         {view.card && !paused ? <div key={view.card.n} className="card"><Card card={view.card} /></div> : null}

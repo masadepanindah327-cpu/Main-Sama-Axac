@@ -675,3 +675,6 @@ input,select,textarea{font-size:max(16px,1rem)}
 .dbtn.wide{grid-column:span 3}
 .dpad:has(.up) .up{grid-column:2;grid-row:1}.dpad:has(.up) .left{grid-column:1;grid-row:2}.dpad:has(.up) .down{grid-column:2;grid-row:2}.dpad:has(.up) .right{grid-column:3;grid-row:2}
 .hintline{font-size:.8rem;opacity:.8;margin:0}
+
+.crowd{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.burst{bottom:64px!important}

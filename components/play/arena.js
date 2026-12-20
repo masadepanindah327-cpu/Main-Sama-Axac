@@ -6,6 +6,8 @@ import { CAST, INK, face } from "../../lib/cast";
 import { Head } from "../pieces";
 import { sfx } from "../../lib/sound";
 import { byLevel } from "../../lib/level";
+import { fxBegin, fxEnd } from "./puppet";
+import { createFx, stepFx, burst as fxBurst, ring as fxRing, pop as fxPop, shake as fxShake } from "../../lib/fx";
 
 const KEYS = ["q", "p", "z", "m"];
 // The track is taller at the top than at the bottom, so it is centred on its real bounds.
@@ -184,17 +186,18 @@ export default function Arena({ kind, names, bot, onEnd }) {
     const lerp = (a, b, t) => a + (b - a) * t;
     const turn = (a, b, t) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * t;
     let before = null, freeze = 0;
-    const sparks = [];
+    const fx = createFx();
+    const mid0 = size / 2, unit0 = size * 0.46;
     const burst = (x, y, power, color) => {
-      for (let k = 0; k < 8 + power * 14; k++) {
-        const ang = Math.random() * Math.PI * 2, sp = 0.4 + Math.random() * (0.8 + power * 1.4);
-        sparks.push({ x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, life: 0.35 + Math.random() * 0.3, max: 0.65, color });
-      }
+      const px = mid0 + x * unit0, py = mid0 + y * unit0;
+      fxBurst(fx, px, py, { n: 8 + Math.round(power * 16), colors: [color, "#fff", "#fde047"], speed: 120 + power * 200, life: 0.55, size: 4 + power * 3, shape: power > 0.4 ? "star" : "dot", gravity: 80 });
+      if (power > 0.4) { fxRing(fx, px, py, { to: 40 + power * 50, color: "#fff8e6", width: 5 }); fxPop(fx, px, py - 24, power > 0.75 ? "BAM!" : "duk!", "#fde047", 14 + power * 10); }
+      if (power > 0.5) fxShake(fx, 3 + power * 5, 0.25);
     };
     const shakeCanvas = () => { el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); };
     const juice = () => {
       for (const e of world.events || []) {
-        if (e.type === "hit") { burst(e.x, e.y, e.power, "#fff8e6"); sfx("clash"); freeze = 0.04 + e.power * 0.08; if (e.power > 0.5) shakeCanvas(); }
+        if (e.type === "hit") { burst(e.x, e.y, e.power, "#fff8e6"); sfx("clash"); freeze = 0.04 + e.power * 0.08; }
         else if (e.type === "dash" && e.power > 0.15) { burst(e.x, e.y, e.power * 0.4, "#f6e2ae"); sfx("dash"); }
       }
       if (world.events) world.events.length = 0;
@@ -234,19 +237,11 @@ export default function Arena({ kind, names, bot, onEnd }) {
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
       ctx.clearRect(0, 0, size, size);
       const view = blend(paused_() ? 1 : Math.min(1, pool * 60));
+      fxBegin(ctx, fx, size);
       if (kind === "sumo") drawSumo(ctx, size, view, input, fallen);
       else drawRace(ctx, size, view);
-      if (kind === "sumo") {
-        const unit = size * 0.46, mid = size / 2;
-        for (let k = sparks.length - 1; k >= 0; k--) {
-          const sp = sparks[k];
-          sp.life -= gap; sp.x += sp.vx * gap; sp.y += sp.vy * gap;
-          if (sp.life <= 0) { sparks.splice(k, 1); continue; }
-          ctx.globalAlpha = Math.min(1, sp.life / sp.max * 1.6); ctx.fillStyle = sp.color;
-          ctx.beginPath(); ctx.arc(mid + sp.x * unit, mid + sp.y * unit, 3.5, 0, 7); ctx.fill();
-        }
-        ctx.globalAlpha = 1;
-      }
+      fxEnd(ctx, fx, size);
+      stepFx(fx, gap);
       if (fallen.hit) { fallen.hit = false; el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); }
       if (kind === "race") {
         for (const e of world.events || []) if (e.type === "boost" && !(bot && e.who > 0)) sfx("dash");
