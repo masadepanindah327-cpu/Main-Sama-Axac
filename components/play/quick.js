@@ -11,8 +11,26 @@ const KEYS = ["q", "p", "z", "m"];
 const INKS = ["#f87171", "#60a5fa", "#4ade80", "#fde047"];
 const LIGHTS = { merah: "#ef4444", kuning: "#facc15", hijau: "#22c55e" };
 const ARROWS = ["atas", "kanan", "bawah", "kiri"];
+const HUES = ["#f87171", "#60a5fa", "#4ade80", "#fde047"];
+
+// Evenly spread dots in a square, same layout every render so the count reads at a glance.
+const Dots = ({ n, color = "#fff" }) => {
+  const side = Math.ceil(Math.sqrt(n));
+  return (
+    <svg viewBox="0 0 100 100" className="dots" role="img" aria-label={`${n} titik`}>
+      {Array.from({ length: n }, (_, i) => {
+        const x = ((i % side) + 0.5) * (100 / side) + (((i * 37) % 7) - 3) * 0.8, y = (Math.floor(i / side) + 0.5) * (100 / side) + (((i * 53) % 7) - 3) * 0.8;
+        return <circle key={i} cx={x} cy={y} r={Math.max(5, 34 / side)} fill={color} stroke="#0b1730" strokeWidth="2.5" />;
+      })}
+    </svg>
+  );
+};
+const SHAPE_D = ["M50 8a42 42 0 100 84a42 42 0 100-84Z", "M12 12h76v76H12Z", "M50 8L92 90H8Z", "M50 6l12 28 30 3-23 20 7 30-26-16-26 16 7-30L8 37l30-3Z"];
 
 export function Card({ card }) {
+  if (card.dots !== undefined) return <span className="dotcard"><b className="big">{card.text}</b><Dots n={card.dots} color="#fde047" /></span>;
+  if (card.shapes) return <span className="shapes">{card.shapes.map((sh, i) => <svg key={i} viewBox="0 0 100 100" aria-label="bentuk"><path d={SHAPE_D[sh]} fill={HUES[card.hues[i]]} stroke="#0b1730" strokeWidth="4" strokeLinejoin="round" /></svg>)}</span>;
+  if (card.groups) return <span className="piles">{card.groups.map((n, i) => <Dots key={i} n={n} color={i ? "#60a5fa" : "#fb923c"} />)}</span>;
   if (card.light) return <span className="lamp" style={{ background: LIGHTS[card.light] }}><span>{card.light}</span></span>;
   if (card.heads) return <span className={`faces n${card.heads.length}`}>{card.heads.map((h, i) => <Head key={i} who={h} />)}</span>;
   if (card.word !== undefined) return <span className="big" style={{ color: INKS[card.ink] }}>{COLOR_NAMES[card.word]}</span>;

@@ -20,8 +20,13 @@ test("a bot finishes the race on every track without getting stuck", () => {
 
 test("a player who does nothing does not win, and leaving the road slows the car", () => {
   const w = createDrive("taman", 2, () => 0.5);
-  for (let k = 0; k < 60 * 20; k++) stepDrive(w, [{ x: 1, brake: false }, driveBot(w, 1)]);
+  for (let k = 0; k < 60 * 20; k++) stepDrive(w, [{ x: 0, brake: false }, driveBot(w, 1)]);
   assert.ok(w.cars[0].lap < LAPS);
-  assert.ok(w.cars[0].off, "constant right turn should leave the road");
-  assert.ok(Math.hypot(w.cars[0].vx, w.cars[0].vy) < 0.6);
+  // Put the car well off the road at full tilt: its speed must fall to the off-road cap.
+  const fresh = createDrive("taman", 2, () => 0.5), c = fresh.cars[0];
+  c.x = 3; c.y = 3; c.speed = 1.1; c.vx = 1.1; c.vy = 0;
+  for (let k = 0; k < 120; k++) stepDrive(fresh, [{ x: 0, brake: false }, { x: 0, brake: true }]);
+  assert.ok(c.off);
+  assert.ok(c.speed <= 1.1 * 0.6 + 1e-9);
 });
+

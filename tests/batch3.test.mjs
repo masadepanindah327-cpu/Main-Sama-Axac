@@ -33,6 +33,9 @@ const truth = {
   urut: (c) => c.numbers[0] < c.numbers[1] && c.numbers[1] < c.numbers[2],
   vokal: (c) => "AIUEO".includes(c.text),
   besar: (c) => c.numbers[0] > c.numbers[1],
+  titik: (c) => c.dots === Number(c.text),
+  bentuk: (c) => c.shapes[0] === c.shapes[1],
+  banyak: (c) => c.groups[0] > c.groups[1],
 };
 
 test("every reflex game has a card maker and a check", () => {

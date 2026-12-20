@@ -211,3 +211,9 @@ art.hindar = chaseArt(<g fill="#ef4444" stroke="#7f1d1d" strokeWidth="3"><circle
 art.ular = chaseArt(<g fill="none" stroke="#4ade80" strokeWidth="14" strokeLinecap="round" strokeLinejoin="round"><path d="M30 150H110V100H60V60H150" /><circle cx="170" cy="150" r="9" fill="#ef4444" stroke="#7f1d1d" strokeWidth="3" /></g>);
 art.tetris = chaseArt(<g stroke="#0b1730" strokeWidth="3"><rect x="30" y="120" width="26" height="26" fill="#22d3ee" /><rect x="56" y="120" width="26" height="26" fill="#22d3ee" /><rect x="82" y="120" width="26" height="26" fill="#facc15" /><rect x="108" y="94" width="26" height="26" fill="#c084fc" /><rect x="108" y="120" width="26" height="26" fill="#c084fc" /><rect x="134" y="120" width="26" height="26" fill="#f87171" /></g>);
 art.g2048 = chaseArt(<g stroke="#0b1730" strokeWidth="3"><rect x="120" y="100" width="44" height="44" rx="8" fill="#fdba74" /><rect x="168" y="100" width="30" height="44" rx="8" fill="#a3e635" /><text x="142" y="131" fontSize="22" fontWeight="700" textAnchor="middle" fill="#78350f" stroke="none">8</text></g>);
+
+Object.assign(art, {
+  titik: scene(<><Big text="5" x={64} y={124} size={90} /><g fill="#fde047" stroke="#0b1730" strokeWidth="3">{[[150, 60], [186, 80], [160, 104], [190, 124], [150, 140]].map(([x, y]) => <circle key={x + y} cx={x} cy={y} r="13" />)}</g></>),
+  bentuk: scene(<g stroke="#0b1730" strokeWidth="4" strokeLinejoin="round" className="float"><path d="M66 40l-34 66h68Z" fill="#f87171" /><path d="M170 40l-34 66h68Z" fill="#60a5fa" /></g>),
+  banyak: scene(<g stroke="#0b1730" strokeWidth="3">{[[50, 60], [82, 50], [62, 92], [96, 100], [40, 122]].map(([x, y]) => <circle key={x + y} cx={x} cy={y} r="13" fill="#fb923c" />)}{[[158, 80], [190, 100], [166, 126]].map(([x, y]) => <circle key={x + y} cx={x} cy={y} r="13" fill="#60a5fa" />)}</g>),
+});

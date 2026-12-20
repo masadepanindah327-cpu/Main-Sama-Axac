@@ -101,6 +101,14 @@ export default function Market() {
     setTheme(next);
   }
 
+  const [gaya, setGaya] = useState("kaca");
+  useEffect(() => { setGaya(document.documentElement.dataset.gaya || "kaca"); }, []);
+  const STYLES = [["kaca", "Kaca cair"], ["neon", "Neon"], ["kertas", "Kertas"], ["retro", "Retro"]];
+  function nextStyle(to) {
+    const id = to || STYLES[(STYLES.findIndex(([k]) => k === gaya) + 1) % STYLES.length][0];
+    document.documentElement.dataset.gaya = id; save("gaya", id); setGaya(id);
+  }
+
   function toggleMotion() {
     document.documentElement.dataset.motion = moving ? "off" : "on";
     save("gerak", moving ? "off" : "on");
@@ -112,6 +120,7 @@ export default function Market() {
     ...tabs.map((t) => ({ label: `Ke ${t.label}`, run: () => go(t.id) })),
     { label: theme === "gelap" ? "Mode terang" : "Mode gelap", run: toggleTheme },
     { label: moving ? "Jeda efek" : "Jalankan efek", run: toggleMotion },
+    ...STYLES.map(([k, n]) => ({ label: `Gaya ${n}`, run: () => nextStyle(k) })),
   ];
 
   return (
@@ -126,6 +135,7 @@ export default function Market() {
           <Link href="/profil">Profil</Link>
           <button onClick={() => setSearch(true)}>Cari <kbd>Ctrl K</kbd></button>
         </nav>
+        <button onClick={() => nextStyle()} className="gayabtn" aria-label={`Ganti gaya tampilan, sekarang ${gaya}`}><i aria-hidden="true" /><span className="lbl">{STYLES.find(([k]) => k === gaya)?.[1]}</span></button>
         <button onClick={toggleTheme}>{theme === "gelap" ? "Terang" : "Gelap"}</button>
         <button onClick={toggleMotion}>{moving ? "Jeda efek" : "Jalankan efek"}</button>
         <SoundToggle short />

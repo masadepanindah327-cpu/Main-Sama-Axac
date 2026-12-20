@@ -676,7 +676,7 @@ input,select,textarea{font-size:max(16px,1rem)}
 .dpad:has(.up) .up{grid-column:2;grid-row:1}.dpad:has(.up) .left{grid-column:1;grid-row:2}.dpad:has(.up) .down{grid-column:2;grid-row:2}.dpad:has(.up) .right{grid-column:3;grid-row:2}
 .hintline{font-size:.8rem;opacity:.8;margin:0}
 
-.crowd{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.arena canvas.crowd{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;background:none;border-radius:0;pointer-events:none;z-index:2}
 .burst{bottom:64px!important}
 
 .chess button.pre{box-shadow:inset 0 0 0 4px rgba(59,130,246,.85),inset 0 0 18px rgba(59,130,246,.5)}
@@ -686,3 +686,74 @@ input,select,textarea{font-size:max(16px,1rem)}
 .racestats{width:100%;padding:12px 14px;border-radius:16px;background:var(--glass);border:1px solid var(--line);text-align:center;animation:pop .3s ease-out}
 .racestats ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
 .racestats li{display:grid;grid-template-columns:1fr auto auto;gap:10px;font-size:.9rem;text-align:left}
+
+.titik{--tile:linear-gradient(155deg,#7c3aed,#2e1065)}
+.bentuk{--tile:linear-gradient(155deg,#0e7490,#083344)}
+.banyak{--tile:linear-gradient(155deg,#b45309,#451a03)}
+.dotcard{display:flex;align-items:center;justify-content:center;gap:22px}
+.dotcard .big{font-size:clamp(3rem,16vw,5rem)}
+.dots{width:clamp(90px,30vw,130px);height:auto}
+.shapes{display:flex;gap:26px}.shapes svg{width:clamp(80px,26vw,120px);height:auto}
+.piles{display:flex;gap:22px;align-items:center}.piles .dots{width:clamp(80px,27vw,120px)}
+
+/* ===== Gaya: four looks, switched with html[data-gaya]. Kaca is the default. ===== */
+:root{--rim:rgba(255,255,255,.38);--shadow-card:0 14px 34px -14px rgba(0,0,0,.55)}
+
+/* Kaca cair: translucent layers that bend what is behind them, with a bright rim and a soft specular edge. */
+html:not([data-gaya]) body::before,html[data-gaya="kaca"] body::before{content:"";position:fixed;inset:-20vmax;z-index:-1;pointer-events:none;
+  background:radial-gradient(34vmax 34vmax at 18% 22%,rgba(56,189,248,.42),transparent 70%),radial-gradient(30vmax 30vmax at 82% 30%,rgba(255,122,26,.34),transparent 70%),radial-gradient(36vmax 36vmax at 60% 88%,rgba(168,85,247,.3),transparent 70%);
+  animation:blobs 26s ease-in-out infinite alternate}
+@keyframes blobs{to{transform:translate3d(4vmax,-3vmax,0) rotate(8deg) scale(1.08)}}
+[data-motion="off"] body::before{animation:none!important}
+@media (prefers-reduced-motion:reduce){body::before{animation:none!important}}
+:root:not([data-gaya]),:root[data-gaya="kaca"]{--glass:linear-gradient(135deg,rgba(255,255,255,.24),rgba(255,255,255,.07));--line:rgba(255,255,255,.26)}
+:root[data-theme="terang"]:not([data-gaya]),:root[data-theme="terang"][data-gaya="kaca"]{--glass:linear-gradient(135deg,rgba(255,255,255,.78),rgba(255,255,255,.38));--line:rgba(255,255,255,.9);--rim:rgba(255,255,255,.95)}
+html:not([data-gaya]) :is(.pill,.tabbar,.score li,.plain,.pad,.result>div,dialog,.how,.helpbox,fieldset label,.player input,.racestats,.clock,.moves,.tray),
+html[data-gaya="kaca"] :is(.pill,.tabbar,.score li,.plain,.pad,.result>div,dialog,.how,.helpbox,fieldset label,.player input,.racestats,.clock,.moves,.tray){
+  -webkit-backdrop-filter:blur(18px) saturate(1.7) brightness(1.06);backdrop-filter:blur(18px) saturate(1.7) brightness(1.06);
+  border:1px solid var(--line);
+  box-shadow:inset 0 1.5px 0 var(--rim),inset 0 -1px 0 rgba(255,255,255,.14),inset 0 0 22px rgba(255,255,255,.07),0 12px 28px -14px rgba(0,0,0,.5)}
+html:not([data-gaya]) .games a,html[data-gaya="kaca"] .games a,html:not([data-gaya]) .play header,html[data-gaya="kaca"] .play header{
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),inset 0 -2px 10px rgba(0,0,0,.25),0 18px 34px -16px rgba(0,0,0,.6)}
+html:not([data-gaya]) .games a::before,html[data-gaya="kaca"] .games a::before{content:"";position:absolute;left:-10%;right:-10%;top:0;height:46%;z-index:0;pointer-events:none;border-radius:0 0 60% 60%/0 0 100% 100%;
+  background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,0))}
+html:not([data-gaya]) .pad:active,html[data-gaya="kaca"] .pad:active{scale:.96}
+
+/* Neon: near-black, cyan and magenta edges, light that spills past the borders. */
+:root[data-gaya="neon"][data-theme]{--bg:#06030f;--ink:#f2f7ff;--soft:#9fb4e8;--glass:rgba(10,6,30,.82);--line:rgba(0,255,224,.55);--accent:#ff2bd6;--glow:.6;--rim:rgba(0,255,224,.4)}
+html[data-gaya="neon"] body{background-image:radial-gradient(60vmax 40vmax at 10% 10%,rgba(255,43,214,.28),transparent 70%),radial-gradient(60vmax 40vmax at 95% 85%,rgba(0,255,224,.22),transparent 70%)}
+html[data-gaya="neon"] :is(.pill,.tabbar,.score li,.plain,.pad,.result>div,dialog,.how,.helpbox,fieldset label,.player input,.racestats,.clock,.moves,.tray,.games a,.play header){
+  border:1.5px solid var(--line);box-shadow:0 0 0 1px rgba(0,0,0,.6),0 0 14px rgba(0,255,224,.35),inset 0 0 14px rgba(0,255,224,.1)}
+html[data-gaya="neon"] :is(.pill,.tabbar,.score li,.plain,.pad,.result>div,dialog,.how,fieldset label,.player input,.games a,.play header){border-radius:10px}
+html[data-gaya="neon"] .games a{border-color:#ff2bd6;box-shadow:0 0 18px rgba(255,43,214,.45),inset 0 0 20px rgba(255,43,214,.18)}
+html[data-gaya="neon"] :is(.name,h1,.play header h1){text-shadow:0 0 12px currentColor}
+html[data-gaya="neon"] .tabbar [aria-current]{background:#ff2bd6;color:#fff;box-shadow:0 0 16px #ff2bd6}
+
+/* Kertas: warm paper, thick black outlines and hard offset shadows. Always light. */
+:root[data-gaya="kertas"][data-theme]{--bg:#fff1d6;--ink:#17120e;--soft:#5b4c3c;--glass:#fffaf0;--line:#17120e;--accent:#ff5a36;--glow:0;--rim:transparent;--scrim:rgba(255,241,214,.85)}
+html[data-gaya="kertas"]{color-scheme:light}
+html[data-gaya="kertas"] body{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .4 0 0 0 0 .3 0 0 0 0 .2 0 0 0 .09 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>")}
+html[data-gaya="kertas"] :is(.pill,.tabbar,.score li,.plain,.pad,.result>div,dialog,.how,.helpbox,fieldset label,.player input,.racestats,.clock,.moves,.tray,.games a,.play header){
+  border:3px solid #17120e;box-shadow:5px 5px 0 #17120e;-webkit-backdrop-filter:none;backdrop-filter:none}
+html[data-gaya="kertas"] :is(.score li,.plain,fieldset label,.player input,.clock,.moves,.tray){box-shadow:3px 3px 0 #17120e}
+html[data-gaya="kertas"] :is(.pill,.tabbar,.pad,.games a,.play header,.result>div,.how,dialog){border-radius:14px}
+html[data-gaya="kertas"] .games a:active,html[data-gaya="kertas"] .pad:active,html[data-gaya="kertas"] .plain:active{translate:3px 3px;box-shadow:1px 1px 0 #17120e}
+html[data-gaya="kertas"] .pill a:hover,html[data-gaya="kertas"] .pill button:hover{background:#ffd23f}
+html[data-gaya="kertas"] .play header,html[data-gaya="kertas"] .play header *{color:#fff}
+html[data-gaya="kertas"] .stagebg{opacity:.35}
+html[data-gaya="kertas"] .tabbar [aria-current]{background:#ffd23f;color:#17120e}
+
+/* Retro: arcade cabinet. Chunky edges, warm phosphor text, faint scanlines. Always dark. */
+:root[data-gaya="retro"][data-theme]{--bg:#140a24;--ink:#ffe9a8;--soft:#c9a8d8;--glass:#241437;--line:#ffe9a8;--accent:#ffb000;--glow:.25;--rim:transparent}
+html[data-gaya="retro"] body::after{content:"";position:fixed;inset:0;z-index:50;pointer-events:none;background:repeating-linear-gradient(180deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
+html[data-gaya="retro"] :is(.pill,.tabbar,.score li,.plain,.pad,.result>div,dialog,.how,.helpbox,fieldset label,.player input,.racestats,.clock,.moves,.tray,.games a,.play header){
+  border:3px solid #ffe9a8;border-radius:4px;box-shadow:0 5px 0 #000,inset 0 0 0 2px #140a24;-webkit-backdrop-filter:none;backdrop-filter:none}
+html[data-gaya="retro"] :is(.name,h1,.status){letter-spacing:.04em;text-shadow:2px 2px 0 #000}
+html[data-gaya="retro"] .games a:active,html[data-gaya="retro"] .pad:active,html[data-gaya="retro"] .plain:active{translate:0 4px;box-shadow:0 1px 0 #000,inset 0 0 0 2px #140a24}
+html[data-gaya="retro"] .tabbar [aria-current]{background:#ffb000;color:#140a24}
+@media (prefers-reduced-motion:reduce){html[data-gaya="retro"] body::after{display:none}}
+.gayabtn{display:inline-flex;align-items:center;gap:8px}
+.gayabtn i{width:14px;height:14px;border-radius:50%;border:2px solid currentColor;background:conic-gradient(#38bdf8,#ff7a1a,#a855f7,#38bdf8)}
+
+@media (max-width:639px){.gayabtn .lbl{display:none}.pill{padding-left:14px}.pill button{padding:0 10px}}
+@media (max-width:359px){.pill{padding-left:10px;gap:2px}.pill button{padding:0 5px;font-size:.78rem}.pill strong{font-size:1rem}}
