@@ -12,12 +12,14 @@ const KEYS = ["q", "p", "z", "m"];
 const CENTER_Y = (Math.min(...points.map((p) => p.y)) + Math.max(...points.map((p) => p.y))) / 2;
 
 const paths = new Map();
-export function drawHead(ctx, who, x, y, size, mood) {
+// `look` is a direction vector for the pupils. It is snapped to a coarse grid so the Path2D cache stays small.
+const snap = (v) => Math.round(Math.max(-1, Math.min(1, v || 0)) * 2) / 2;
+export function drawHead(ctx, who, x, y, size, mood, look) {
   ctx.save();
   ctx.translate(x - size / 2, y - size / 2);
   ctx.scale(size / 100, size / 100);
   ctx.lineCap = ctx.lineJoin = "round";
-  for (const p of face(who, mood)) {
+  for (const p of face(who, mood, look ? [snap(look[0]), snap(look[1])] : undefined)) {
     if (!paths.has(p.d)) paths.set(p.d, new Path2D(p.d));
     const path = paths.get(p.d);
     if (p.fill) { ctx.fillStyle = p.fill; ctx.fill(path); }

@@ -4,6 +4,8 @@ import { CAST } from "../../lib/cast";
 import { drawHead } from "./arena";
 import { Stick } from "./drive";
 import { sfx } from "../../lib/sound";
+import { fxBegin, fxEnd } from "./puppet";
+import { createFx, stepFx, burst, ring, pop, shake, hitstop, flash } from "../../lib/fx";
 import { createSnake, stepSnake, snakeBot, steer, SIZE } from "../../lib/snake";
 import { createTetris, stepTetris, tetrisBot, collides, W as TW, H as TH } from "../../lib/tetris";
 import { create2048, step2048, play, bot2048, GOAL } from "../../lib/g2048";
@@ -121,8 +123,29 @@ export default function Duel({ id, names, bot, onEnd }) {
       if (e.key.startsWith("Arrow") || e.key === " ") e.preventDefault();
     };
 
+    const fx = createFx();
+    // Where an event happened on the canvas, per game, so effects land on the action.
+    const where = (e) => {
+      if (id === "ular") { const [hx, hy] = world.snakes[e.who].body[0]; const c = size / SIZE; return [(hx + 0.5) * c, (hy + 0.5) * c]; }
+      if (id === "tetris") { const c = h / (TH + 2); return [c + e.who * (TW * c + c) + (TW * c) / 2, c + TH * c * 0.65]; }
+      return [(size * (e.who + 0.5)) / world.players.length, h * 0.35];
+    };
+    const react = (e) => {
+      if (e.who === undefined) return;
+      const [x, y] = where(e), col = CAST[e.who].color;
+      if (e.type === "eat") { burst(fx, x, y, { n: 12, colors: ["#ef4444", "#fca5a5", "#fff"], speed: 130, life: 0.45, size: 4, gravity: 160 }); pop(fx, x, y - 16, "+1", "#fde047", 16); ring(fx, x, y, { to: 30, color: "#fff" }); }
+      else if (e.type === "out") { burst(fx, x, y, { n: 30, colors: [col, "#fff", "#ef4444"], speed: 240, life: 0.8, size: 6, gravity: 240, shape: "square" }); shake(fx, 8, 0.35); hitstop(fx, 0.1); flash(fx, "#fff", 0.3); }
+      else if (e.type === "clear") {
+        burst(fx, x, y, { n: 10 + e.n * 12, colors: [col, "#fde047", "#fff"], speed: 180 + e.n * 40, life: 0.6, size: 5, shape: "star", gravity: 120 });
+        pop(fx, x, y - 10, e.n > 1 ? `${e.n} baris!` : "+1 baris", "#fde047", 18 + e.n * 2);
+        if (e.n > 1) { shake(fx, 3 + e.n * 1.5, 0.25); ring(fx, x, y, { to: 70, color: col, width: 6 }); }
+      }
+      else if (e.type === "garbage") { flash(fx, "#ef4444", 0.22); shake(fx, 4, 0.2); }
+      else if (e.type === "merge") { burst(fx, x, y, { n: 8, colors: ["#fde047", "#fb923c", "#fff"], speed: 110, life: 0.4, size: 4, shape: "star" }); ring(fx, x, y, { to: 26, color: "#fde047", width: 3 }); }
+    };
+
     const tick = (now) => {
-      const gap = Math.min((now - previous) / 1000, 0.1);
+      const gap = Math.min((now - previous) / 1000, 0.1) * (pausedRef.current ? 1 : stepFx(fx, Math.min((now - previous) / 1000, 0.1)));
       previous = now;
       if (!pausedRef.current) {
         if (waiting > 0) {
@@ -156,12 +179,15 @@ export default function Duel({ id, names, bot, onEnd }) {
             });
             step2048(world, gap);
           }
+          for (const e of world.events) react(e);
           for (const e of world.events) sfx(e.type === "eat" ? "point" : e.type === "out" ? "clash" : e.type === "clear" ? "ding" : e.type === "garbage" ? "take" : e.type === "merge" ? "tick" : "tap");
           world.events.length = 0;
         }
       }
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      fxBegin(ctx, fx, size);
       spec.draw(ctx, size, world, spec.ratio);
+      fxEnd(ctx, fx, size);
       const text = spec.hud(world, names);
       setHud((old) => (old === text ? old : text));
       if (world.winner !== undefined && !ended) { ended = true; timer = setTimeout(() => onEnd(world.winner), 1100); }

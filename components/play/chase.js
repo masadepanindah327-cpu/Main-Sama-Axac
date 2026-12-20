@@ -2,7 +2,8 @@
 import { useEffect, useRef, useState } from "react";
 import { createChase, stepChase, chaseBot, MODES } from "../../lib/chase";
 import { CAST } from "../../lib/cast";
-import { drawHead } from "./arena";
+import { drawPuppet, fxBegin, fxEnd } from "./puppet";
+import { createFx, createPuppet, stepPuppet, stepFx, burst, ring, pop, shake, hitstop, flash, squash, jump, setEmote } from "../../lib/fx";
 import { Stick } from "./drive";
 import { sfx } from "../../lib/sound";
 
@@ -17,8 +18,9 @@ const HINT = {
   hindar: "Geser joystick menghindari bola. Yang bertahan terakhir menang.",
 };
 
-function draw(ctx, size, w) {
+function draw(ctx, size, w, fx, pups) {
   const sk = SKIN[w.mode], u = size / 2;
+  fxBegin(ctx, fx, size);
   ctx.fillStyle = sk.bg; ctx.fillRect(0, 0, size, size);
   const cell = size / 8;
   ctx.fillStyle = sk.bg2;
@@ -37,19 +39,17 @@ function draw(ctx, size, w) {
     ctx.fillStyle = "#ef4444"; ctx.strokeStyle = "#7f1d1d"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(b.x * u, b.y * u, 13, 0, 7); ctx.fill(); ctx.stroke();
     ctx.fillStyle = "rgba(255,255,255,.55)"; ctx.beginPath(); ctx.arc(b.x * u - 4, b.y * u - 4, 4, 0, 7); ctx.fill();
   }
-  w.players.forEach((p, i) => {
-    const x = p.x * u, y = p.y * u, r = u * 0.075;
-    ctx.globalAlpha = p.alive ? 1 : 0.28;
-    ctx.fillStyle = "rgba(0,0,0,.28)"; ctx.beginPath(); ctx.ellipse(x + 2, y + r * 0.9, r, r * 0.45, 0, 0, 7); ctx.fill();
-    if (p.it) { ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(x, y, r * 1.45 + Math.sin(w.t * 9) * 2, 0, 7); ctx.stroke(); }
-    if (p.safe > 0 && Math.floor(w.t * 14) % 2) ctx.globalAlpha *= 0.45;
-    ctx.fillStyle = CAST[i].color; ctx.strokeStyle = "#0b1730"; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.stroke();
+  // Draw back to front so a player lower on the screen covers one behind them.
+  const order = w.players.map((p, i) => i).sort((a, b) => w.players[a].y - w.players[b].y);
+  for (const i of order) {
+    const p = w.players[i], x = p.x * u, y = p.y * u, r = u * 0.075;
+    if (p.it) { ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(x, y + r * 0.9, r * 1.6 + Math.sin(w.t * 9) * 2, r * 0.7, 0, 0, 7); ctx.stroke(); }
+    const blink = p.safe > 0 && Math.floor(w.t * 14) % 2;
     const sp = Math.hypot(p.vx, p.vy);
-    drawHead(ctx, i, x, y - 1, r * 2.1, !p.alive ? "pusing" : p.it ? "kaget" : sp > 0.6 ? "fokus" : "biasa");
-    ctx.globalAlpha = 1;
-  });
+    drawPuppet(ctx, i, x, y + r * 1.15, r * 2.6, pups[i], { alpha: !p.alive ? 0.3 : blink ? 0.45 : 1, mood: !p.alive ? "pusing" : p.it ? "kaget" : sp > 0.6 ? "fokus" : "biasa" });
+  }
   ctx.restore();
+  fxEnd(ctx, fx, size);
 }
 
 export default function Chase({ id, names, bot, onEnd }) {
@@ -68,7 +68,27 @@ export default function Chase({ id, names, bot, onEnd }) {
     const el = canvas.current, ctx = el.getContext("2d");
     const size = el.clientWidth, ratio = Math.min(devicePixelRatio || 1, 2);
     el.width = el.height = size * ratio;
-    let frame, previous = performance.now(), waiting = 3, lastCount = 3, pool = 0, ended = false, timer;
+    let frame, previous = performance.now(), waiting = 3, lastCount = 3, pool = 0, ended = false, timer, dust = 0;
+    const u = size / 2, fx = createFx(), pups = names.map(() => createPuppet());
+    const at = (v) => v * u + u;
+    // Turn rule events into effects: every hit, pickup and knock-out gets its own reaction.
+    const react = (e) => {
+      const P = world.players[e.who], x = at(P.x), y = at(P.y);
+      if (e.type === "coin") {
+        const cx = at(e.x), cy = at(e.y);
+        burst(fx, cx, cy, { n: 12, colors: ["#fde047", "#fbbf24", "#fff"], speed: 150, life: 0.5, size: 5, shape: "star", gravity: 120 });
+        ring(fx, cx, cy, { to: 34, color: "#fde047" }); pop(fx, x, y - 34, "+1", "#fde047");
+        jump(pups[e.who], 6); squash(pups[e.who], 0.18);
+      } else if (e.type === "tag") {
+        burst(fx, x, y, { n: 18, colors: ["#ef4444", "#fff", "#fb923c"], speed: 220, life: 0.5, size: 5, shape: "square" });
+        ring(fx, x, y, { to: 60, color: "#ef4444", width: 6 }); shake(fx, 6, 0.25); hitstop(fx, 0.07); flash(fx, "#ef4444", 0.25);
+        squash(pups[e.who], 0.4); setEmote(pups[e.who], "!", 1);
+      } else if (e.type === "out") {
+        burst(fx, x, y, { n: 28, colors: [CAST[e.who].color, "#fff", "#ef4444"], speed: 260, life: 0.8, size: 6, gravity: 260, shape: "square" });
+        ring(fx, x, y, { to: 80, color: "#fff", width: 6 }); shake(fx, 9, 0.35); hitstop(fx, 0.1); flash(fx, "#fff", 0.35);
+        squash(pups[e.who], 0.5); setEmote(pups[e.who], "?", 2);
+      }
+    };
 
     const readInput = (i) => {
       if (bot && i > 0) return chaseBot(world, i);
@@ -89,16 +109,22 @@ export default function Chase({ id, names, bot, onEnd }) {
           const shown = Math.max(0, Math.ceil(waiting));
           if (shown !== lastCount) { lastCount = shown; sfx(shown ? "tick" : "go"); }
           setCount(shown);
-        } else pool += gap;
+        } else pool += gap * stepFx(fx, gap);
         while (pool >= 1 / 60) {
           pool -= 1 / 60;
           stepChase(world, world.players.map((_, i) => readInput(i)));
-          for (const e of world.events) sfx(e.type === "coin" ? "point" : e.type === "tag" ? "dash" : "clash");
+          for (const e of world.events) { sfx(e.type === "coin" ? "point" : e.type === "tag" ? "dash" : "clash"); react(e); }
           world.events.length = 0;
         }
       }
+      if (waiting > 0 && !pausedRef.current) stepFx(fx, gap);
+      world.players.forEach((p, i) => {
+        stepPuppet(pups[i], at(p.x), at(p.y), pausedRef.current ? 0 : gap);
+        // Kick up dust while running.
+        if (!pausedRef.current && p.alive && pups[i].speed > 90) { dust -= gap; if (dust <= 0) { dust = 0.05; burst(fx, at(p.x), at(p.y) + u * 0.1, { n: 2, colors: ["rgba(255,255,255,.7)"], speed: 30, life: 0.35, size: 4, spread: 1.2, angle: Math.PI * 1.5 }); } }
+      });
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-      draw(ctx, size, world);
+      draw(ctx, size, world, fx, pups);
       const lim = MODES[id];
       const text = id === "koin" ? names.map((n, i) => `${n} ${world.players[i].score}`).join(" | ")
         : id === "kejar" ? `Sisa waktu ${Math.max(0, Math.ceil(lim.limit - world.t))} detik`
