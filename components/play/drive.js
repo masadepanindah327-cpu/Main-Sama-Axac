@@ -90,6 +90,21 @@ function draw(ctx, size, w, cam, puffs) {
   ctx.restore();
 }
 
+// Corner minimap: the whole track outline with a dot per car, so the camera zoom never hides where everyone is.
+function drawMini(ctx, size, w) {
+  const m = size * 0.2, x0 = size - m - 8, y0 = 8, pad = m * 0.1, k = (m - pad * 2) / 2;
+  ctx.save();
+  ctx.fillStyle = "rgba(5,10,24,.55)"; ctx.beginPath(); ctx.roundRect(x0, y0, m, m, 10); ctx.fill();
+  ctx.translate(x0 + m / 2, y0 + m / 2);
+  ctx.strokeStyle = "rgba(255,255,255,.75)"; ctx.lineWidth = 3; ctx.lineJoin = "round";
+  ctx.beginPath(); w.track.pts.forEach((p) => ctx.lineTo(p.x * k, p.y * k)); ctx.closePath(); ctx.stroke();
+  const s = w.track.pts[0]; ctx.fillStyle = "#fff"; ctx.fillRect(s.x * k - 2, s.y * k - 4, 4, 8);
+  w.cars.forEach((c, i) => { ctx.fillStyle = CAST[i].color; ctx.strokeStyle = "#0b1730"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(c.x * k, c.y * k, 4.5, 0, 7); ctx.fill(); ctx.stroke(); });
+  ctx.restore();
+}
+
+const clockText = (t) => (t == null ? "-" : `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, "0")}`);
+
 // A thumb stick: push left or right to steer, pull down to brake.
 export function Stick({ who, name, onChange, disabled, hint }) {
   const base = useRef(null), [knob, setKnob] = useState([0, 0]);
@@ -123,6 +138,7 @@ export default function Drive({ names, bot, onEnd }) {
   const [paused, setPaused] = useState(false);
   const [count, setCount] = useState(3);
   const [info, setInfo] = useState(names.map(() => ({ lap: 1, rank: 1 })));
+  const [stats, setStats] = useState(null);
   pausedRef.current = paused;
   const humans = bot ? 1 : names.length;
 
@@ -134,6 +150,7 @@ export default function Drive({ names, bot, onEnd }) {
     el.width = el.height = size * ratio;
     let frame, previous = performance.now(), waiting = 3, lastCount = 3, pool = 0, ended = false, timer;
     const puffs = [];
+    const lapSeen = world.cars.map(() => -1), lapStart = world.cars.map(() => 0), best = world.cars.map(() => null), top = world.cars.map(() => 0);
     const cam = { x: 0, y: 0, zoom: bot ? 2.3 : 1 };
     const follow = () => { const c = world.cars[0]; cam.x += (c.x - cam.x) * 0.18; cam.y += (c.y - cam.y) * 0.18; };
     if (bot) { cam.x = world.cars[0].x; cam.y = world.cars[0].y; }
@@ -163,6 +180,13 @@ export default function Drive({ names, bot, onEnd }) {
           stepDrive(world, world.cars.map((_, i) => readInput(i)));
           for (const e of world.events || []) if (e.type === "bump") sfx("clash");
           if (world.events) world.events.length = 0;
+          world.cars.forEach((c, i) => {
+            const sp0 = Math.hypot(c.vx, c.vy); if (sp0 > top[i]) top[i] = sp0;
+            if (c.lap > lapSeen[i]) {
+              if (c.lap >= 1) { const lt = world.t - lapStart[i]; if (best[i] === null || lt < best[i]) best[i] = lt; }
+              lapSeen[i] = c.lap; lapStart[i] = world.t;
+            }
+          });
           for (const c of world.cars) {
             const sp = Math.hypot(c.vx, c.vy), slip = Math.hypot(c.vx - Math.cos(c.a) * c.speed, c.vy - Math.sin(c.a) * c.speed);
             if ((slip > 0.2 || c.off) && sp > 0.3 && puffs.length < 60) puffs.push({ x: c.x - Math.cos(c.a) * 0.04, y: c.y - Math.sin(c.a) * 0.04, life: 0.5 });
@@ -173,10 +197,15 @@ export default function Drive({ names, bot, onEnd }) {
       if (bot) follow();
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
       draw(ctx, size, world, cam, puffs);
+      drawMini(ctx, size, world);
       const order = world.cars.map((_, i) => [progress(world, i), i]).sort((a, b) => b[0] - a[0]);
       const next = world.cars.map((c, i) => ({ lap: Math.min(LAPS, Math.max(0, c.lap) + 1), rank: order.findIndex(([, j]) => j === i) + 1 }));
       setInfo((old) => (JSON.stringify(old) === JSON.stringify(next) ? old : next));
-      if (world.winner !== undefined && !ended) { ended = true; timer = setTimeout(() => onEnd(world.winner), 1100); }
+      if (world.winner !== undefined && !ended) {
+        ended = true;
+        setStats(world.cars.map((c, i) => ({ total: world.t, best: best[i], top: Math.round(top[i] * 200) })));
+        timer = setTimeout(() => onEnd(world.winner), 2600);
+      }
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
@@ -191,6 +220,12 @@ export default function Drive({ names, bot, onEnd }) {
     <div className="arena drive">
       <p className="status" role="status">{count > 0 ? `Siap-siap ${count}` : paused ? "Dijeda" : names.map((n, i) => (bot && i > 0 ? null : `${n}: posisi ${info[i].rank}, putaran ${info[i].lap} dari ${LAPS}`)).filter(Boolean).join(" | ")}</p>
       <canvas ref={canvas} role="img" aria-label="Lintasan balap setir" />
+      {stats && (
+        <div className="racestats" role="status">
+          <b>Selesai! {names[info.findIndex((x) => x.rank === 1)] || ""} juara</b>
+          <ul>{names.map((n, i) => (bot && i > 0 && false ? null : <li key={i}><span>{n}</span><span>lap terbaik {clockText(stats[i].best)}</span><span>maks {stats[i].top} km/j</span></li>))}</ul>
+        </div>
+      )}
       <button className="plain" onClick={() => setPaused(!paused)}>{paused ? "Lanjutkan" : "Jeda"}</button>
       <div className={`sticks n${humans}`}>
         {names.slice(0, humans).map((n, i) => (

@@ -68,16 +68,22 @@ export default function ChessBoard({ names, bot, onEnd, net, round = 0, clock = 
   const [taken, setTaken] = useState([]);
   const [history, setHistory] = useState([]);
   const [drag, setDrag] = useState(null);
+  const [pre, setPre] = useState(null);
+  const [resigned, setResigned] = useState(null);
+  const [ask, setAsk] = useState(false);
+  const [copied, setCopied] = useState(false);
   const dragRef = useRef(null);
   const skipClick = useRef(false);
   // Clock: seconds left per side. It starts after White's first move and only runs without a net.
   const [left, setLeft] = useState([clock * 60, clock * 60]);
   const timeUp = clock > 0 && (left[0] <= 0 || left[1] <= 0);
   const turn = game.turn() === "w" ? 0 : 1;
-  const over = game.isGameOver() || timeUp;
+  const over = game.isGameOver() || timeUp || resigned !== null;
   const botTurn = bot && !net && turn === 1 && !over;
   const waiting = net && turn !== net.slot && !over;
-  const moves = from ? game.moves({ square: from, verbose: true }) : [];
+  // While the bot thinks the player may queue one move. Targets come from the same position with White to move.
+  const sim = (() => { if (!botTurn || !from) return null; try { const f = game.fen().split(" "); f[1] = "w"; f[3] = "-"; return new Chess(f.join(" ")); } catch { return null; } })();
+  const moves = from ? (botTurn ? (sim ? sim.moves({ square: from, verbose: true }) : []) : game.moves({ square: from, verbose: true })) : [];
 
   function move(m, remote = false) {
     if (net && !remote) net.send({ from: m.from, to: m.to, promotion: m.promotion });
@@ -100,6 +106,16 @@ export default function ChessBoard({ names, bot, onEnd, net, round = 0, clock = 
     });
   }, [net, round]);
 
+  // A queued move plays as soon as it is the player's turn, or is dropped with a buzz if the bot made it illegal.
+  useEffect(() => {
+    if (!pre || over || botTurn || turn !== 0 || net) return;
+    const found = game.moves({ verbose: true }).find((m) => m.from === pre.from && m.to === pre.to && (!m.promotion || m.promotion === "q"));
+    setPre(null);
+    if (!found) { sfx("wrong"); return; }
+    const timer = setTimeout(() => move(found), 160);
+    return () => clearTimeout(timer);
+  }, [fen]);
+
   useEffect(() => {
     if (!botTurn) return;
     const timer = setTimeout(() => move(chessBotMove(game.fen())), 400);
@@ -116,7 +132,7 @@ export default function ChessBoard({ names, bot, onEnd, net, round = 0, clock = 
 
   useEffect(() => {
     if (!over) return;
-    const timer = setTimeout(() => onEnd(timeUp ? (left[0] <= 0 ? 1 : 0) : game.isCheckmate() ? 1 - turn : null), 1600);
+    const timer = setTimeout(() => onEnd(resigned !== null ? 1 - resigned : timeUp ? (left[0] <= 0 ? 1 : 0) : game.isCheckmate() ? 1 - turn : null), 1600);
     return () => clearTimeout(timer);
   }, [over]);
 
@@ -147,13 +163,20 @@ export default function ChessBoard({ names, bot, onEnd, net, round = 0, clock = 
 
   function tap(square) {
     if (skipClick.current) { skipClick.current = false; return; }
+    if (botTurn) {
+      if (pre && (pre.from === square || pre.to === square)) { setPre(null); setFrom(null); return; }
+      const target = moves.find((m) => m.to === square);
+      if (from && target) { setPre({ from, to: square }); setFrom(null); sfx("tick"); return; }
+      setFrom(game.get(square)?.color === "w" ? square : null);
+      return;
+    }
     const found = moves.filter((m) => m.to === square);
     if (found.length > 1) setPromo(square);
     else if (found.length) move(found[0]);
     else setFrom(game.get(square)?.color === game.turn() ? square : null);
   }
 
-  const status = timeUp ? `Waktu habis! ${names[left[0] <= 0 ? 1 : 0]} menang` : game.isCheckmate() ? `Skakmat! ${names[1 - turn]} menang` : over ? "Remis"
+  const status = resigned !== null ? `${names[resigned]} menyerah. ${names[1 - resigned]} menang` : timeUp ? `Waktu habis! ${names[left[0] <= 0 ? 1 : 0]} menang` : game.isCheckmate() ? `Skakmat! ${names[1 - turn]} menang` : over ? "Remis"
     : timeUp ? `Waktu habis! ${names[left[0] <= 0 ? 1 : 0]} menang` : botTurn ? "Bot berpikir" : waiting ? `Menunggu ${names[turn]}` : `${game.inCheck() ? "Skak! " : ""}Giliran ${names[turn]} (${turn ? "hitam" : "putih"})`;
 
   return (
@@ -167,9 +190,9 @@ export default function ChessBoard({ names, bot, onEnd, net, round = 0, clock = 
           const square = "abcdefgh"[c] + (8 - r);
           const can = moves.some((m) => m.to === square);
           return (
-            <button key={square} data-square={square} disabled={botTurn || waiting || over} onClick={() => tap(square)}
+            <button key={square} data-square={square} disabled={waiting || over} onClick={() => tap(square)}
               onPointerDown={(e) => press(e, square, p)}
-              className={`${(r + c) % 2 ? "dark" : "light"} ${from === square ? "picked" : ""} ${can ? "hint" : ""} ${last === square || origin === square ? "last" : ""} ${can && p ? "take" : ""}`}
+              className={`${(r + c) % 2 ? "dark" : "light"} ${from === square ? "picked" : ""} ${can ? "hint" : ""} ${last === square || origin === square ? "last" : ""} ${can && p ? "take" : ""} ${pre && (pre.from === square || pre.to === square) ? "pre" : ""}`}
               aria-label={`${square}${p ? ` ${NAMES[p.type]} ${p.color === "w" ? "putih" : "hitam"}` : ""}`}>
               {c === 0 && <i className="co rk">{8 - r}</i>}
               {r === 7 && <i className="co fl">{"abcdefgh"[c]}</i>}
@@ -184,6 +207,19 @@ export default function ChessBoard({ names, bot, onEnd, net, round = 0, clock = 
         <ol className="moves" aria-label="Daftar langkah" ref={(el) => el && (el.scrollLeft = el.scrollWidth)}>
           {history.map((san, i) => <li key={i}>{i % 2 === 0 && <i>{i / 2 + 1}.</i>}{san}</li>)}
         </ol>
+      )}
+      {!over && (
+        <div className="chessbar">
+          {!net && history.length > 0 && (ask
+            ? (<><button className="plain" onClick={() => { setResigned(botTurn ? 0 : turn); setAsk(false); sfx("wrong"); }}>Yakin menyerah</button><button className="plain" onClick={() => setAsk(false)}>Batal</button></>)
+            : <button className="plain" onClick={() => setAsk(true)}>Menyerah</button>)}
+          {pre && <button className="plain" onClick={() => setPre(null)}>Batalkan langkah antrean</button>}
+          {history.length > 0 && <button className="plain" onClick={async () => {
+            const text = game.pgn();
+            try { await navigator.clipboard.writeText(text); } catch { const t = document.createElement("textarea"); t.value = text; document.body.append(t); t.select(); try { document.execCommand("copy"); } catch {} t.remove(); }
+            setCopied(true); setTimeout(() => setCopied(false), 1600);
+          }}>{copied ? "PGN tersalin" : "Salin PGN"}</button>}
+        </div>
       )}
       {drag && <span className="ghost" style={{ left: drag.x, top: drag.y }}><Piece type={drag.piece.type} color={drag.piece.color} /></span>}
       {promo && (
