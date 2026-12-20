@@ -213,6 +213,16 @@ art.tetris = chaseArt(<g stroke="#0b1730" strokeWidth="3"><rect x="30" y="120" w
 art.g2048 = chaseArt(<g stroke="#0b1730" strokeWidth="3"><rect x="120" y="100" width="44" height="44" rx="8" fill="#fdba74" /><rect x="168" y="100" width="30" height="44" rx="8" fill="#a3e635" /><text x="142" y="131" fontSize="22" fontWeight="700" textAnchor="middle" fill="#78350f" stroke="none">8</text></g>);
 
 Object.assign(art, {
+  kuadrat: scene(<Big text="7²" x={120} y={118} size={72} />),
+  setengah: scene(<Big text="½" x={120} y={118} size={100} />),
+  kelipatan3: scene(<Big text="×3" x={120} y={118} size={84} />),
+  cermin: scene(<Big text="121" x={120} y={118} size={64} />),
+  lebih50: scene(<Big text="&gt;50" x={120} y={118} size={84} />),
+  dobel: scene(<Big text="×2" x={120} y={118} size={96} />),
+  jumlahkembar: scene(<Big text="=" x={120} y={118} size={110} />),
+  abjad: scene(<Big text="ABC" x={120} y={118} size={64} />),
+  selisih1: scene(<Big text="±1" x={120} y={118} size={96} />),
+  prima: scene(<Big text="P" x={120} y={118} size={100} />),
   titik: scene(<><Big text="5" x={64} y={124} size={90} /><g fill="#fde047" stroke="#0b1730" strokeWidth="3">{[[150, 60], [186, 80], [160, 104], [190, 124], [150, 140]].map(([x, y]) => <circle key={x + y} cx={x} cy={y} r="13" />)}</g></>),
   bentuk: scene(<g stroke="#0b1730" strokeWidth="4" strokeLinejoin="round" className="float"><path d="M66 40l-34 66h68Z" fill="#f87171" /><path d="M170 40l-34 66h68Z" fill="#60a5fa" /></g>),
   banyak: scene(<g stroke="#0b1730" strokeWidth="3">{[[50, 60], [82, 50], [62, 92], [96, 100], [40, 122]].map(([x, y]) => <circle key={x + y} cx={x} cy={y} r="13" fill="#fb923c" />)}{[[158, 80], [190, 100], [166, 126]].map(([x, y]) => <circle key={x + y} cx={x} cy={y} r="13" fill="#60a5fa" />)}</g>),

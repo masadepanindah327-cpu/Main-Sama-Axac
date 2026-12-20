@@ -770,3 +770,20 @@ html[data-gaya="retro"] .tabbar [aria-current]{background:#ffb000;color:#140a24}
 [data-perf="lite"][data-theme="terang"] :is(.pill,.tabbar,.score li,.plain,.pad,.result>div,dialog,.how,.helpbox,.racestats,.clock,.moves,.tray){background:#f3f7ff!important}
 footer{display:flex;flex-direction:column;align-items:center;gap:10px}
 footer .hemat{padding:10px 18px;border-radius:14px;min-height:44px;font:inherit;cursor:pointer}
+.hotgames{list-style:none;margin:0 0 20px;padding:0;display:grid;gap:8px}
+.hotgames li{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;min-height:44px;border-radius:14px;background:var(--glass);border:1px solid var(--line)}
+.hotgames a{font-weight:700}.hotgames em{font-style:normal;opacity:.75;font-size:.85rem}
+
+.kuadrat{--tile:linear-gradient(155deg,#0f766e,#042f2e)}
+.setengah{--tile:linear-gradient(155deg,#be185d,#500724)}
+.kelipatan3{--tile:linear-gradient(155deg,#4d7c0f,#1a2e05)}
+.cermin{--tile:linear-gradient(155deg,#1d4ed8,#172554)}
+.lebih50{--tile:linear-gradient(155deg,#c2410c,#431407)}
+.dobel{--tile:linear-gradient(155deg,#7e22ce,#3b0764)}
+.jumlahkembar{--tile:linear-gradient(155deg,#0369a1,#082f49)}
+.abjad{--tile:linear-gradient(155deg,#a16207,#422006)}
+.selisih1{--tile:linear-gradient(155deg,#be123c,#4c0519)}
+.prima{--tile:linear-gradient(155deg,#047857,#022c22)}
+/* Lite mode must keep text readable: panels get solid light or dark fills with matching ink, and the coloured game header keeps its white buttons. */
+[data-perf="lite"] :is(.pill,.tabbar,.score li,.plain,.pad,.result>div,dialog,.how,.helpbox,.racestats,.clock,.moves,.tray){color:var(--ink)}
+html[data-perf="lite"][data-theme] .play header :is(a,button,.plain,.pill){background:rgba(255,255,255,.2)!important;color:#fff!important;border-color:rgba(255,255,255,.5)}
