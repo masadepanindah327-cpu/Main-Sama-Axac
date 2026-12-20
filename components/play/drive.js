@@ -1,4 +1,5 @@
 "use client";
+import { dprCap } from "../../lib/dpr.js";
 import { useEffect, useRef, useState } from "react";
 import { createDrive, stepDrive, driveBot, progress, TRACKS, trackById, LAPS } from "../../lib/drive";
 import { CAST } from "../../lib/cast";
@@ -146,7 +147,7 @@ export default function Drive({ names, bot, onEnd }) {
     const trackId = (() => { try { return localStorage.getItem("trek"); } catch { return null; } })();
     const world = createDrive(trackId || "taman", names.length);
     const el = canvas.current, ctx = el.getContext("2d");
-    const size = el.clientWidth, ratio = Math.min(devicePixelRatio || 1, 2);
+    const size = el.clientWidth, ratio = dprCap();
     el.width = el.height = size * ratio;
     let frame, previous = performance.now(), waiting = 3, lastCount = 3, pool = 0, ended = false, timer;
     const puffs = [];

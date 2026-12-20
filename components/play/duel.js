@@ -1,4 +1,5 @@
 "use client";
+import { dprCap } from "../../lib/dpr.js";
 import { useEffect, useRef, useState } from "react";
 import { CAST } from "../../lib/cast";
 import { drawHead } from "./arena";
@@ -106,7 +107,7 @@ export default function Duel({ id, names, bot, onEnd }) {
   useEffect(() => {
     const world = spec.make(names.length);
     const el = canvas.current, ctx = el.getContext("2d");
-    const size = el.clientWidth, h = size / spec.ratio, ratio = Math.min(devicePixelRatio || 1, 2);
+    const size = el.clientWidth, h = size / spec.ratio, ratio = dprCap();
     el.width = size * ratio; el.height = h * ratio;
     let frame, previous = performance.now(), waiting = 3, lastCount = 3, ended = false, timer;
     const botState = names.map(() => ({})), botClock = names.map(() => 0);

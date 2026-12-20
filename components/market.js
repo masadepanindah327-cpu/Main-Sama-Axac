@@ -109,6 +109,33 @@ export default function Market() {
     document.documentElement.dataset.gaya = id; save("gaya", id); setGaya(id);
   }
 
+  const [lite, setLite] = useState(false);
+  useEffect(() => {
+    const root = document.documentElement;
+    setLite(root.dataset.perf === "lite");
+    if (root.dataset.perf === "lite") return;
+    // Measure real frame rate for 2.5 s, starting 3.5 s after load so WebGL startup does not count. A phone under 28 fps flips to lite mode on its own.
+    let n = 0, t0 = 0, id = 0;
+    const tick = (t) => {
+      if (!t0) t0 = t;
+      n++;
+      if (t - t0 < 2500) { id = requestAnimationFrame(tick); return; }
+      if (document.hidden) return;
+      if ((n * 1000) / (t - t0) < 28) {
+        try { if (localStorage.getItem("hemat") !== "off") { root.dataset.perf = "lite"; localStorage.setItem("hemat", "on"); setLite(true); } } catch {}
+      }
+    };
+    const start = setTimeout(() => { id = requestAnimationFrame(tick); }, 3500);
+    return () => { clearTimeout(start); cancelAnimationFrame(id); };
+  }, []);
+  function toggleLite() {
+    const next = !lite;
+    document.documentElement.dataset.perf = next ? "lite" : "";
+    if (!next) delete document.documentElement.dataset.perf;
+    save("hemat", next ? "on" : "off");
+    setLite(next);
+  }
+
   function toggleMotion() {
     document.documentElement.dataset.motion = moving ? "off" : "on";
     save("gerak", moving ? "off" : "on");
@@ -119,6 +146,7 @@ export default function Market() {
     ...games.map((g) => ({ label: `Main ${g.name}`, run: () => router.push(`/main/${g.id}`) })),
     ...tabs.map((t) => ({ label: `Ke ${t.label}`, run: () => go(t.id) })),
     { label: theme === "gelap" ? "Mode terang" : "Mode gelap", run: toggleTheme },
+    { label: lite ? "Matikan mode hemat" : "Nyalakan mode hemat (HP lag)", run: toggleLite },
     { label: moving ? "Jeda efek" : "Jalankan efek", run: toggleMotion },
     ...STYLES.map(([k, n]) => ({ label: `Gaya ${n}`, run: () => nextStyle(k) })),
   ];

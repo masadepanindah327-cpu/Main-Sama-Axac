@@ -1,4 +1,5 @@
 "use client";
+import { dprCap } from "../../lib/dpr.js";
 import { useEffect, useRef, useState } from "react";
 import { createSumo, stepSumo, sumoBot } from "../../lib/sumo";
 import { createRace, stepRace, raceBot, points, pointAt, LENGTH, LAPS, PADS } from "../../lib/race";
@@ -176,7 +177,7 @@ export default function Arena({ kind, names, bot, onEnd }) {
     const world = kind === "sumo" ? createSumo(names.length) : createRace(names.length);
     const el = canvas.current, ctx = el.getContext("2d");
     let lastCount = 3, frame, previous = performance.now(), waiting = 3, pool = 0, ended = false, timer;
-    const size = el.clientWidth, ratio = Math.min(devicePixelRatio || 1, 2);
+    const size = el.clientWidth, ratio = dprCap();
     el.width = el.height = size * ratio;
 
     const paused_ = () => pausedRef.current || waiting > 0;

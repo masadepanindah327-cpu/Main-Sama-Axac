@@ -710,7 +710,7 @@ html:not([data-gaya]) body::before,html[data-gaya="kaca"] body::before{content:"
 :root[data-theme="terang"]:not([data-gaya]),:root[data-theme="terang"][data-gaya="kaca"]{--glass:linear-gradient(135deg,rgba(255,255,255,.78),rgba(255,255,255,.38));--line:rgba(255,255,255,.9);--rim:rgba(255,255,255,.95)}
 html:not([data-gaya]) :is(.pill,.tabbar,.score li,.plain,.pad,.result>div,dialog,.how,.helpbox,fieldset label,.player input,.racestats,.clock,.moves,.tray),
 html[data-gaya="kaca"] :is(.pill,.tabbar,.score li,.plain,.pad,.result>div,dialog,.how,.helpbox,fieldset label,.player input,.racestats,.clock,.moves,.tray){
-  -webkit-backdrop-filter:blur(18px) saturate(1.7) brightness(1.06);backdrop-filter:blur(18px) saturate(1.7) brightness(1.06);
+  -webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4);
   border:1px solid var(--line);
   box-shadow:inset 0 1.5px 0 var(--rim),inset 0 -1px 0 rgba(255,255,255,.14),inset 0 0 22px rgba(255,255,255,.07),0 12px 28px -14px rgba(0,0,0,.5)}
 html:not([data-gaya]) .games a,html[data-gaya="kaca"] .games a,html:not([data-gaya]) .play header,html[data-gaya="kaca"] .play header{
@@ -757,3 +757,14 @@ html[data-gaya="retro"] .tabbar [aria-current]{background:#ffb000;color:#140a24}
 
 @media (max-width:639px){.gayabtn .lbl{display:none}.pill{padding-left:14px}.pill button{padding:0 10px}}
 @media (max-width:359px){.pill{padding-left:10px;gap:2px}.pill button{padding:0 5px;font-size:.78rem}.pill strong{font-size:1rem}}
+
+/* Mode hemat: for weak phones. Drops every GPU-heavy layer (backdrop blur, animated blobs, big shadows, scanlines) and keeps layout identical. */
+[data-perf="lite"] *,[data-perf="lite"] *::before,[data-perf="lite"] *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+[data-perf="lite"] body::before{animation:none!important;inset:0!important}
+[data-perf="lite"] body::after{display:none!important}
+[data-perf="lite"] .net{display:none}
+[data-perf="lite"] .stagebg .f{animation:none!important;filter:none!important}
+[data-perf="lite"] .card{filter:none!important}
+[data-perf="lite"] .pill,[data-perf="lite"] .tabbar,[data-perf="lite"] .score li,[data-perf="lite"] .plain,[data-perf="lite"] .pad,[data-perf="lite"] .result>div,[data-perf="lite"] dialog,[data-perf="lite"] .how,[data-perf="lite"] .helpbox,[data-perf="lite"] .games a{box-shadow:none!important}
+[data-perf="lite"][data-theme="gelap"] :is(.pill,.tabbar,.score li,.plain,.pad,.result>div,dialog,.how,.helpbox,.racestats,.clock,.moves,.tray){background:#16243f!important}
+[data-perf="lite"][data-theme="terang"] :is(.pill,.tabbar,.score li,.plain,.pad,.result>div,dialog,.how,.helpbox,.racestats,.clock,.moves,.tray){background:#f3f7ff!important}

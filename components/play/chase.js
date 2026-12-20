@@ -1,4 +1,5 @@
 "use client";
+import { dprCap } from "../../lib/dpr.js";
 import { useEffect, useRef, useState } from "react";
 import { createChase, stepChase, chaseBot, MODES } from "../../lib/chase";
 import { CAST } from "../../lib/cast";
@@ -66,7 +67,7 @@ export default function Chase({ id, names, bot, onEnd }) {
   useEffect(() => {
     const world = createChase(id, names.length);
     const el = canvas.current, ctx = el.getContext("2d");
-    const size = el.clientWidth, ratio = Math.min(devicePixelRatio || 1, 2);
+    const size = el.clientWidth, ratio = dprCap();
     el.width = el.height = size * ratio;
     let frame, previous = performance.now(), waiting = 3, lastCount = 3, pool = 0, ended = false, timer, dust = 0;
     const u = size / 2, fx = createFx(), pups = names.map(() => createPuppet());

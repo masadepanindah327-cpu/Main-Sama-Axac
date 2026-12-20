@@ -10,6 +10,7 @@ export function HeroNet({ theme, moving }) {
 
   useEffect(() => {
     let gone = false, timer = 0;
+    if (document.documentElement.dataset.perf === "lite") return;
     (async () => {
       try {
         const THREE = await import("three");

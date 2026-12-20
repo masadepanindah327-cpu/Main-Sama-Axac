@@ -1,4 +1,5 @@
 "use client";
+import { dprCap } from "../../lib/dpr.js";
 import { useEffect, useRef } from "react";
 import { createFx, createPuppet, stepPuppet, stepFx, burst, ring, pop, shake, squash, jump, setEmote } from "../../lib/fx";
 import { drawPuppet, fxBegin, fxEnd } from "./puppet";
@@ -17,7 +18,7 @@ export default function Crowd({ n, out = [], winner, live, taps }) {
     const prev = { out: [], winner: undefined, taps: [] };
     let frame, last = performance.now(), W = 0, H = 0, dpr = 1;
     const fit = () => {
-      dpr = Math.min(devicePixelRatio || 1, 2);
+      dpr = dprCap();
       W = el.clientWidth; H = el.clientHeight;
       el.width = W * dpr; el.height = H * dpr;
     };
