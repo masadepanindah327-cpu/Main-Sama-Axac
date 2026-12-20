@@ -768,3 +768,5 @@ html[data-gaya="retro"] .tabbar [aria-current]{background:#ffb000;color:#140a24}
 [data-perf="lite"] .pill,[data-perf="lite"] .tabbar,[data-perf="lite"] .score li,[data-perf="lite"] .plain,[data-perf="lite"] .pad,[data-perf="lite"] .result>div,[data-perf="lite"] dialog,[data-perf="lite"] .how,[data-perf="lite"] .helpbox,[data-perf="lite"] .games a{box-shadow:none!important}
 [data-perf="lite"][data-theme="gelap"] :is(.pill,.tabbar,.score li,.plain,.pad,.result>div,dialog,.how,.helpbox,.racestats,.clock,.moves,.tray){background:#16243f!important}
 [data-perf="lite"][data-theme="terang"] :is(.pill,.tabbar,.score li,.plain,.pad,.result>div,dialog,.how,.helpbox,.racestats,.clock,.moves,.tray){background:#f3f7ff!important}
+footer{display:flex;flex-direction:column;align-items:center;gap:10px}
+footer .hemat{padding:10px 18px;border-radius:14px;min-height:44px;font:inherit;cursor:pointer}
