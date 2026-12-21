@@ -5,6 +5,7 @@ import { games } from "../lib/games";
 import { readStats, totals } from "../lib/stats";
 import { ACHIEVEMENTS, earned, dailyStatus } from "../lib/progress";
 import { Head } from "./pieces";
+import Settings from "./settings";
 
 export default function Profile() {
   const [data, setData] = useState(null);
@@ -22,6 +23,8 @@ export default function Profile() {
   return (
     <main className="play profile">
       <header><Link className="plain" href="/">Kembali</Link><h1>Profil</h1></header>
+
+      <Settings />
 
       <section aria-labelledby="harian">
         <h2 id="harian">Tantangan hari ini</h2>

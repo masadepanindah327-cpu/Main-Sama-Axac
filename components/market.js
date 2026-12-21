@@ -226,7 +226,7 @@ export default function Market() {
           <MatchAnimation moving={moving} />
         </section>
       </main>
-      <footer>Main Sama Axac<button className="plain hemat" onClick={toggleLite} aria-pressed={lite}>{lite ? "Mode hemat: nyala" : "Mode hemat: mati"}</button></footer>
+      <footer>Main Sama Axac<a className="plain hemat" href="/profil#atur">Pengaturan: grafis, tingkat, gaya</a><button className="plain hemat" onClick={toggleLite} aria-pressed={lite}>{lite ? "Mode hemat: nyala" : "Mode hemat: mati"}</button></footer>
 
       <nav className="tabbar" aria-label="Menu bawah">
         {tabs.map((t) => (
