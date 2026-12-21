@@ -21,5 +21,13 @@
     "three": "^0.134.0",
     "vanta": "^0.5.24"
   },
-  "type": "module"
+  "type": "module",
+  "browserslist": [
+    "chrome >= 79",
+    "android >= 79",
+    "ios_saf >= 13",
+    "safari >= 13",
+    "firefox >= 78",
+    "samsung >= 12"
+  ]
 }

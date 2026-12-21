@@ -76,7 +76,7 @@ export function MatchAnimation({ moving }) {
         if (gone) return;
         anim.current = lottie.loadAnimation({
           container: box.current, renderer: "svg", loop: true, autoplay: movingRef.current,
-          animationData: structuredClone(data),
+          animationData: JSON.parse(JSON.stringify(data)),
         });
         anim.current.setSpeed(0.7);
         setState("ready");
