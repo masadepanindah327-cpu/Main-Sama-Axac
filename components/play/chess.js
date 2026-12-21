@@ -1,4 +1,5 @@
 "use client";
+import Chess3D from "./chess3d";
 import { useEffect, useRef, useState } from "react";
 import { Chess } from "chess.js";
 import { chessBotMove } from "../../lib/chess-bot";
@@ -72,6 +73,9 @@ export default function ChessBoard({ names, bot, onEnd, net, round = 0, clock = 
   const [resigned, setResigned] = useState(null);
   const [ask, setAsk] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [full3d, setFull3d] = useState(false);
+  useEffect(() => { try { if (localStorage.getItem("catur3d") === "on") setFull3d(true); } catch {} }, []);
+  function toggle3d() { const n = !full3d; setFull3d(n); try { localStorage.setItem("catur3d", n ? "on" : "off"); } catch {} }
   const dragRef = useRef(null);
   const skipClick = useRef(false);
   // Clock: seconds left per side. It starts after White's first move and only runs without a net.
@@ -185,6 +189,9 @@ export default function ChessBoard({ names, bot, onEnd, net, round = 0, clock = 
       {clock > 0 && !net && <Clock left={left[1]} name={names[1]} active={turn === 1 && !over && history.length > 0} />}
       <Tray pieces={taken.filter((t) => t.color === "b")} label={`Bidak hitam yang dimakan ${names[0]}`} />
       <Defs />
+      {full3d ? (
+        <Chess3D board={game.board()} selected={from} hints={moves.map((m) => m.to)} last={origin && last ? [origin, last] : null} disabled={waiting || over} onSquare={tap} startView={net && net.slot === 1 ? "hitam" : "putih"} />
+      ) : (
       <div className="grid chess" data-board={boardTheme()} style={{ "--w": 8 }}>
         {game.board().flatMap((row, r) => row.map((p, c) => {
           const square = "abcdefgh"[c] + (8 - r);
@@ -201,6 +208,7 @@ export default function ChessBoard({ names, bot, onEnd, net, round = 0, clock = 
           );
         }))}
       </div>
+      )}
       <Tray pieces={taken.filter((t) => t.color === "w")} label={`Bidak putih yang dimakan ${names[1]}`} />
       {clock > 0 && !net && <Clock left={left[0]} name={names[0]} active={turn === 0 && !over && history.length > 0} />}
       {history.length > 0 && (
@@ -208,6 +216,7 @@ export default function ChessBoard({ names, bot, onEnd, net, round = 0, clock = 
           {history.map((san, i) => <li key={i}>{i % 2 === 0 && <i>{i / 2 + 1}.</i>}{san}</li>)}
         </ol>
       )}
+      <div className="chessbar"><button className="plain" aria-pressed={full3d} onClick={toggle3d}>{full3d ? "Papan biasa" : "Papan 3D penuh"}</button></div>
       {!over && (
         <div className="chessbar">
           {!net && history.length > 0 && (ask

@@ -13,6 +13,7 @@ export default function Settings() {
   const [gaya, setGaya] = useState("kaca");
   const [tema, setTema] = useState("gelap");
   const [lvl, setLvl] = useState(0);
+  const [view, setView] = useState("auto");
 
   useEffect(() => {
     const h = read("hemat", "auto");
@@ -21,6 +22,7 @@ export default function Settings() {
     setGaya(document.documentElement.dataset.gaya || "kaca");
     setTema(document.documentElement.dataset.theme || "gelap");
     setLvl(getLevel());
+    setView(read("tampilan", "auto"));
   }, []);
 
   function pickGrafis(v) {
@@ -39,6 +41,12 @@ export default function Settings() {
     setGerak(v); store("gerak", v);
     const root = document.documentElement;
     root.dataset.motion = v === "off" ? "off" : "on";
+  }
+  function pickView(v) {
+    setView(v);
+    const root = document.documentElement;
+    if (v === "auto") { try { localStorage.removeItem("tampilan"); } catch {} root.dataset.view = root.dataset.perf === "lite" ? "2d" : "3d"; }
+    else { store("tampilan", v); root.dataset.view = v; }
   }
   function pickGaya(v) { setGaya(v); store("gaya", v); document.documentElement.dataset.gaya = v; }
   function pickTema(v) { setTema(v); store("tema", v); document.documentElement.dataset.theme = v; }
@@ -60,6 +68,8 @@ export default function Settings() {
       <h2 id="atur">Pengaturan</h2>
       <Group legend="Kualitas grafis" hint="HP kamu lag? Pilih Hemat: tanpa blur kaca, tanpa latar bergerak, gambar lebih ringan. Tampilan tetap sama."
         value={grafis} onPick={pickGrafis} options={[["auto", "Otomatis"], ["penuh", "Penuh"], ["hemat", "Hemat"]]} />
+      <Group legend="Tampilan papan dan arena" hint="3D memiringkan papan dengan perspektif, bidak berdiri. 2D datar dan paling ringan. Otomatis memilih 2D di HP lemah."
+        value={view} onPick={pickView} options={[["auto", "Otomatis"], ["3d", "3D"], ["2d", "2D"]]} />
       <Group legend="Efek gerak" hint="Matikan kalau animasi mengganggu atau bikin berat." value={gerak} onPick={pickGerak} options={[["on", "Nyala"], ["off", "Mati"]]} />
       <Group legend="Tingkat bot" hint="Berlaku untuk semua game lawan bot. Mudah itu santai, bot sering salah."
         value={String(lvl)} onPick={(v) => { setLevel(Number(v)); setLvl(Number(v)); }} options={LEVELS.map((l, i) => [String(i), l])} />

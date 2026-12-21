@@ -813,3 +813,16 @@ html[data-perf="lite"][data-theme] .play header :is(a,button,.plain,.pill){backg
 
 /* Older WebViews lack :has(). The d-pad needs its grid cells either way. */
 .dpad .up{grid-column:2;grid-row:1}.dpad .left{grid-column:1;grid-row:2}.dpad .down{grid-column:2;grid-row:2}.dpad .right{grid-column:3;grid-row:2}
+
+/* 3D view: real CSS perspective. The board tilts back, pieces stand up on it, squares get thickness. Hit testing still works because the browser maps taps through the transform. */
+html[data-view="3d"] .play .grid{transform-style:preserve-3d;transform:perspective(900px) rotateX(34deg);transform-origin:50% 88%;margin:-11% 0 -3%;box-shadow:0 34px 36px -22px rgba(0,0,0,.75),0 0 0 3px rgba(255,255,255,.06)}
+html[data-view="3d"] .play .grid>button,html[data-view="3d"] .play .grid>span{transform-style:preserve-3d;box-shadow:0 5px 0 rgba(0,0,0,.4)}
+html[data-view="3d"] .play .grid .piece,html[data-view="3d"] .play .grid .man,html[data-view="3d"] .play .grid .stone,html[data-view="3d"] .play .grid .mark{transform:translateZ(18px) rotateX(-34deg);transform-origin:50% 90%;filter:drop-shadow(0 8px 5px rgba(0,0,0,.45))}
+html[data-view="3d"] .play .stage{transform:perspective(800px) rotateX(14deg);transform-origin:50% 100%;box-shadow:0 26px 30px -20px rgba(0,0,0,.7)}
+@media (prefers-reduced-motion:reduce){html[data-view="3d"] .play .grid,html[data-view="3d"] .play .stage{transition:none}}
+.camrow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.camrow button{min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--glass);color:var(--ink);font:inherit;cursor:pointer}
+.camrow button[aria-checked=true]{background:var(--ink);color:var(--bg);font-weight:700}
+.chess3d{display:grid;gap:10px;width:100%}
+.c3d-host{position:relative;width:100%;aspect-ratio:1;border-radius:18px;background:radial-gradient(120% 90% at 50% 0%,#274a86,#0a1430);overflow:hidden;box-shadow:0 18px 30px -18px rgba(0,0,0,.7)}
+.c3d-note{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:20px;text-align:center;color:#fff}
