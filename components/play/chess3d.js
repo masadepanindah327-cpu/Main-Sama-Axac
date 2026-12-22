@@ -13,7 +13,7 @@ const FILES = "abcdefgh";
 const sqName = (c, r) => FILES[c] + (8 - r);
 const toXZ = (c, r) => [c - 3.5, r - 3.5];
 
-export default function Chess3D({ board, selected, hints, last, disabled, onSquare, startView = "putih" }) {
+export default function Chess3D({ board, selected, hints, last, disabled, onSquare, onFail, startView = "putih" }) {
   const host = useRef(null);
   const api = useRef(null);
   const latest = useRef({});
@@ -202,6 +202,7 @@ export default function Chess3D({ board, selected, hints, last, disabled, onSqua
 
   useEffect(() => { api.current?.setView(view); }, [view]);
 
+  useEffect(() => { if (state === "error" && onFail) onFail(); }, [state]);
   return (
     <div className="chess3d">
       <div ref={host} className="c3d-host" role="application" aria-label="Papan catur 3D. Ketuk petak untuk memilih dan melangkah.">

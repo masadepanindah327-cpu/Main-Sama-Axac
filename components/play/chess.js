@@ -190,7 +190,7 @@ export default function ChessBoard({ names, bot, onEnd, net, round = 0, clock = 
       <Tray pieces={taken.filter((t) => t.color === "b")} label={`Bidak hitam yang dimakan ${names[0]}`} />
       <Defs />
       {full3d ? (
-        <Chess3D board={game.board()} selected={from} hints={moves.map((m) => m.to)} last={origin && last ? [origin, last] : null} disabled={waiting || over} onSquare={tap} startView={net && net.slot === 1 ? "hitam" : "putih"} />
+        <Chess3D onFail={() => setFull3d(false)} board={game.board()} selected={from} hints={moves.map((m) => m.to)} last={origin && last ? [origin, last] : null} disabled={waiting || over} onSquare={tap} startView={net && net.slot === 1 ? "hitam" : "putih"} />
       ) : (
       <div className="grid chess" data-board={boardTheme()} style={{ "--w": 8 }}>
         {game.board().flatMap((row, r) => row.map((p, c) => {

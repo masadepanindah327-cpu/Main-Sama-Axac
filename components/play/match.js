@@ -134,7 +134,7 @@ export default function Match({ id }) {
   useEffect(() => setPapan(boardTheme()), []);
   // Practice is one short round against the bot that is never recorded.
   const target = practice ? 1 : game.target;
-  useEffect(() => { if (playing && bot && !practice) ticket.current = startPlay(id); }, [playing, round]);
+  useEffect(() => { if (playing && bot && !practice && !ticket.current) ticket.current = startPlay(id); }, [playing, round]);
   const champion = score.findIndex((s) => s >= target);
 
   const [stat, setStat] = useState(null);
@@ -159,7 +159,7 @@ export default function Match({ id }) {
       try {
         const who = localStorage.getItem("nama");
         if (who && validName(who)) submitResult(who, id, outcome, ticket.current).catch(() => {});
-        ticket.current = startPlay(id);
+        ticket.current = null;
       } catch {}
       const fresh = newAchievements();
       if (fresh.length) { setUnlocked(fresh); sfx("ding"); }

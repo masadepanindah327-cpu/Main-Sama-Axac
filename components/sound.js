@@ -11,6 +11,7 @@ export function SoundHost() {
   useEffect(() => {
     const game = games.find((g) => path === `/main/${g.id}` || path.startsWith(`/main/${g.id}/`));
     setTrack(game ? category(game).toLowerCase() : "menu");
+    document.documentElement.dataset.screen = game ? "play" : "menu";
   }, [path]);
   useEffect(() => {
     const first = () => unlock();

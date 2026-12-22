@@ -847,3 +847,5 @@ html[data-view="3d"] .play .arena.drive>canvas,html[data-view="3d"] .play .arena
 .score li.bump{animation:pop .3s ease-out}
 @media (prefers-reduced-motion:reduce){[data-perf="lite"] body::after{animation:none}.result:has(.winner)::before,.result:has(.winner)::after{animation:none;display:none}}
 [data-motion="off"] .result::before,[data-motion="off"] .result::after{display:none}
+/* The drifting light only runs on menus; during a game the frame budget belongs to the game. */
+[data-perf="lite"][data-screen="play"] body::after{animation:none!important;will-change:auto}
