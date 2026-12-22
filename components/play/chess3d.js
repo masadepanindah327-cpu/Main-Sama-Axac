@@ -42,7 +42,7 @@ export default function Chess3D({ board, selected, hints, last, disabled, onSqua
       scene.add(new THREE.HemisphereLight(0xfff1dc, 0x3a2a20, 0.55));
       const sun = new THREE.DirectionalLight(0xfff4e0, 1.25);
       sun.position.set(-5, 11, 6); sun.castShadow = !lite;
-      sun.shadow.mapSize.set(1024, 1024);
+      sun.shadow.mapSize.set(lite ? 512 : 1024, lite ? 512 : 1024);
       Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 1, far: 30 });
       scene.add(sun);
 
@@ -63,35 +63,57 @@ export default function Chess3D({ board, selected, hints, last, disabled, onSqua
         b: new THREE.MeshStandardMaterial({ color: 0x1d4a5c, roughness: 0.32, metalness: 0.25 }),
       };
       const V = (r, y) => new THREE.Vector2(r, y);
-      const lathe = (pts) => new THREE.LatheGeometry(pts.map(([r, y]) => V(r, y)), lite ? 12 : 24);
-      const base = [[0, 0], [0.36, 0], [0.38, 0.05], [0.34, 0.1], [0.26, 0.16]];
-      const profiles = {
-        p: [...base, [0.14, 0.3], [0.12, 0.42], [0.2, 0.46], [0.2, 0.5], [0.12, 0.54], [0, 0.54]],
-        r: [...base, [0.23, 0.3], [0.2, 0.62], [0.3, 0.68], [0.3, 0.84], [0.2, 0.84], [0.2, 0.78], [0, 0.78]],
-        b: [...base, [0.16, 0.3], [0.12, 0.55], [0.22, 0.62], [0.2, 0.78], [0.1, 0.95], [0.12, 1.0], [0, 1.02]],
-        q: [...base, [0.18, 0.3], [0.13, 0.6], [0.28, 0.8], [0.34, 1.0], [0.2, 1.0], [0.14, 1.06], [0, 1.06]],
-        k: [...base, [0.18, 0.3], [0.14, 0.62], [0.28, 0.82], [0.3, 1.0], [0.16, 1.04], [0, 1.04]],
+      const seg = lite ? 14 : 32;
+      // Smooth Staunton profiles: a spline through (radius, height) points, spun into a solid.
+      const spun = (pts, n = 5) => {
+        const curve = new THREE.SplineCurve(pts.map(([r, y]) => V(r, y)));
+        const out = curve.getPoints(pts.length * n).map((q) => V(Math.max(q.x, 0), q.y));
+        out.unshift(V(0, out[0].y)); out.push(V(0, out[out.length - 1].y));
+        return new THREE.LatheGeometry(out, seg);
       };
-      const geos = Object.fromEntries(Object.entries(profiles).map(([k, p]) => [k, lathe(p)]));
-      const box = (w, h, d, x, y, z, mat, rz = 0) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.rotation.z = rz; m.castShadow = !lite; return m; };
+      const foot = [[0.4, 0], [0.4, 0.05], [0.37, 0.1], [0.3, 0.15]];
+      const geos = {
+        p: spun([...foot, [0.2, 0.24], [0.13, 0.36], [0.12, 0.46], [0.22, 0.5], [0.24, 0.53], [0.13, 0.57]]),
+        r: spun([...foot, [0.26, 0.28], [0.22, 0.5], [0.22, 0.66], [0.31, 0.7], [0.32, 0.8], [0.27, 0.8]]),
+        b: spun([...foot, [0.2, 0.26], [0.12, 0.5], [0.11, 0.62], [0.2, 0.66], [0.12, 0.72], [0.2, 0.86], [0.17, 1.0], [0.07, 1.1]]),
+        q: spun([...foot, [0.22, 0.26], [0.14, 0.52], [0.12, 0.72], [0.24, 0.8], [0.18, 0.9], [0.3, 1.04], [0.31, 1.12], [0.17, 1.1]]),
+        k: spun([...foot, [0.23, 0.26], [0.15, 0.55], [0.13, 0.78], [0.26, 0.86], [0.2, 0.94], [0.3, 1.08], [0.28, 1.16], [0.14, 1.16]]),
+      };
+      geos.n = spun([...foot, [0.24, 0.2], [0.1, 0.22]], 3);
+      const horse = new THREE.Shape();
+      horse.moveTo(-0.27, 0.18); horse.lineTo(0.27, 0.18);
+      horse.bezierCurveTo(0.3, 0.3, 0.24, 0.42, 0.14, 0.56);
+      horse.bezierCurveTo(0.24, 0.62, 0.36, 0.64, 0.42, 0.72);
+      horse.bezierCurveTo(0.44, 0.8, 0.36, 0.86, 0.3, 0.9);
+      horse.lineTo(0.2, 1.06); horse.lineTo(0.1, 0.99);
+      horse.bezierCurveTo(-0.02, 1.04, -0.16, 0.98, -0.24, 0.8);
+      horse.bezierCurveTo(-0.34, 0.6, -0.3, 0.36, -0.27, 0.18);
+      const horseGeo = new THREE.ExtrudeGeometry(horse, { depth: 0.2, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.05, bevelSegments: lite ? 1 : 3, curveSegments: lite ? 6 : 14 });
+      horseGeo.translate(0, 0, -0.1);
+      const ballGeo = new THREE.SphereGeometry(1, lite ? 8 : 16, lite ? 6 : 12);
+      const boxGeo = new THREE.BoxGeometry(1, 1, 1);
+      const ringGeo = new THREE.TorusGeometry(1, 0.28, 8, seg);
+      const eyeMat = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.3 });
+      const trim = { w: new THREE.MeshStandardMaterial({ color: 0xd9a441, roughness: 0.3, metalness: 0.6 }), b: new THREE.MeshStandardMaterial({ color: 0xd9a441, roughness: 0.3, metalness: 0.6 }) };
       function makePiece(type, color) {
         const mat = mats[color], g = new THREE.Group();
-        const add = (geo) => { const m = new THREE.Mesh(geo, mat); m.castShadow = !lite; g.add(m); };
+        const mesh = (geo, m = mat) => { const o = new THREE.Mesh(geo, m); o.castShadow = !lite; g.add(o); return o; };
+        const ball = (r, x, y, z, m = mat) => { const o = mesh(ballGeo, m); o.scale.setScalar(r); o.position.set(x, y, z); return o; };
+        const blk = (w, h, d, x, y, z, m = mat) => { const o = mesh(boxGeo, m); o.scale.set(w, h, d); o.position.set(x, y, z); return o; };
+        const band = (r, y, m = trim[color]) => { const o = mesh(ringGeo, m); o.scale.setScalar(r); o.rotation.x = Math.PI / 2; o.position.y = y; return o; };
+        mesh(geos[type]);
+        if (type === "p") ball(0.15, 0, 0.62, 0);
+        if (type === "r") { for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; blk(0.11, 0.13, 0.11, Math.cos(a) * 0.24, 0.87, Math.sin(a) * 0.24); } band(0.3, 0.72); }
+        if (type === "b") { ball(0.07, 0, 1.15, 0); band(0.2, 0.68); }
+        if (type === "q") { for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; ball(0.05, Math.cos(a) * 0.24, 1.14, Math.sin(a) * 0.24, trim[color]); } ball(0.09, 0, 1.24, 0, trim[color]); band(0.24, 0.84); }
+        if (type === "k") { blk(0.09, 0.3, 0.09, 0, 1.32, 0, trim[color]); blk(0.26, 0.08, 0.09, 0, 1.34, 0, trim[color]); band(0.26, 0.9); }
         if (type === "n") {
-          add(lathe([...base, [0.2, 0.28], [0, 0.3]]));
-          g.add(box(0.3, 0.55, 0.26, -0.02, 0.52, 0, mat, 0.12));
-          g.add(box(0.46, 0.24, 0.24, 0.12, 0.86, 0, mat, -0.25));
-          g.add(box(0.14, 0.14, 0.2, 0.34, 0.8, 0, mat, -0.25));
-          g.add(box(0.08, 0.16, 0.06, -0.06, 1.0, 0.07, mat)); g.add(box(0.08, 0.16, 0.06, -0.06, 1.0, -0.07, mat));
-        } else {
-          add(geos[type]);
-          if (type === "r") for (const [x, z] of [[0.2, 0], [-0.2, 0], [0, 0.2], [0, -0.2]]) g.add(box(0.1, 0.12, 0.1, x, 0.88, z, mat));
-          if (type === "b") { const s = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 8), mat); s.position.y = 1.08; g.add(s); }
-          if (type === "q") { for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; const s = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), mat); s.position.set(Math.cos(a) * 0.18, 1.08, Math.sin(a) * 0.18); g.add(s); } }
-          if (type === "k") { g.add(box(0.1, 0.34, 0.1, 0, 1.22, 0, mat)); g.add(box(0.3, 0.1, 0.1, 0, 1.26, 0, mat)); }
+          const h = mesh(horseGeo); h.position.y = 0.04;
+          band(0.26, 0.22);
+          for (const z of [-0.17, 0.17]) ball(0.035, 0.22, 0.88, z, eyeMat);
         }
-        g.scale.setScalar(1.3);
-        if (color === "b") g.rotation.y = Math.PI;
+        g.scale.setScalar(1.25);
+        if (type === "n") g.rotation.y = color === "w" ? Math.PI / 2 + 0.9 : -Math.PI / 2 + 0.9;
         return g;
       }
 
@@ -99,13 +121,13 @@ export default function Chess3D({ board, selected, hints, last, disabled, onSqua
       const marks = new THREE.Group(); scene.add(marks);
       const hintMat = new THREE.MeshBasicMaterial({ color: 0x38e8ff, transparent: true, opacity: 0.85 });
       const takeMat = new THREE.MeshBasicMaterial({ color: 0xff5470, transparent: true, opacity: 0.9 });
-      let shown = "", pop = null;
+      let shown = "", pop = null, dirty = true;
       function sync() {
         const { board: b, selected: sel, hints: hs, last: lm } = latest.current;
         const key = JSON.stringify([b.map((row) => row.map((p) => (p ? p.color + p.type : ""))), sel, hs, lm]);
         if (key === shown) return;
         const prevLast = shown ? JSON.parse(shown)[3] : null;
-        shown = key;
+        shown = key; dirty = true;
         pieceGroup.clear(); marks.clear();
         tiles.forEach((t) => t.material.color.copy(t.userData.base));
         const hint = new Set(hs || []);
@@ -122,7 +144,7 @@ export default function Chess3D({ board, selected, hints, last, disabled, onSqua
       function resize() {
         const w = el.clientWidth || 300;
         renderer.setSize(w, w, false);
-        camera.aspect = 1; camera.updateProjectionMatrix();
+        camera.aspect = 1; camera.updateProjectionMatrix(); dirty = true;
       }
       resize();
       const ro = new ResizeObserver(resize); ro.observe(el);
@@ -163,7 +185,8 @@ export default function Chess3D({ board, selected, hints, last, disabled, onSqua
           if (g) { const k = pop.t >= 1 ? 0 : Math.sin(pop.t * Math.PI); g.position.y = k * 0.35; }
           if (pop.t >= 1) pop = null;
         }
-        renderer.render(scene, camera);
+        const moving = cur.pos.distanceToSquared(want.pos) + cur.look.distanceToSquared(want.look) > 1e-5;
+        if (moving || pop || dirty) { renderer.render(scene, camera); dirty = false; }
         if (!ready) { ready = true; setState("ready"); }
       };
       frame = requestAnimationFrame(loop);
