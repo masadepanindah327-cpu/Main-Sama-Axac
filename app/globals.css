@@ -828,3 +828,22 @@ html[data-view="3d"] .play .stage{transform:perspective(800px) rotateX(14deg);tr
 .c3d-note{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:20px;text-align:center;color:#fff}
 html[data-view="3d"] .play .arena.drive>canvas,html[data-view="3d"] .play .arena>canvas:not(.crowd){transform:perspective(760px) rotateX(16deg);transform-origin:50% 100%;box-shadow:0 14px 0 -4px rgba(0,0,0,.35),0 26px 30px -10px rgba(0,0,0,.5)}
 @media (prefers-reduced-motion:reduce){html[data-view="3d"] .play .arena canvas{transform:none}}
+/* Cheap effects for weak phones: transform and opacity only, so they run on the compositor and never repaint. */
+@keyframes drift{from{transform:translate3d(-6%,-3%,0)}to{transform:translate3d(6%,4%,0)}}
+@keyframes fall{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,100%,0)}}
+@keyframes ringout{from{transform:scale(.4);opacity:.75}to{transform:scale(2.6);opacity:0}}
+[data-perf="lite"] body::after{display:block!important;content:"";position:fixed;inset:-12%;z-index:-1;pointer-events:none;background:radial-gradient(40% 32% at 22% 24%,rgba(255,255,255,.2),transparent 70%),radial-gradient(36% 30% at 78% 70%,rgba(255,180,120,.16),transparent 70%),radial-gradient(30% 26% at 70% 18%,rgba(120,200,255,.16),transparent 70%);animation:drift 22s ease-in-out infinite alternate;will-change:transform}
+[data-perf="lite"] :is(button,a):active{transform:scale(.95);transition:transform .08s}
+[data-perf="lite"] .rail .games li:nth-child(-n+10){animation:rise .4s ease-out backwards}
+[data-perf="lite"] .rail .games li:nth-child(2){animation-delay:.04s}
+[data-perf="lite"] .rail .games li:nth-child(3){animation-delay:.08s}
+[data-perf="lite"] .rail .games li:nth-child(4){animation-delay:.12s}
+[data-perf="lite"] .rail .games li:nth-child(5){animation-delay:.16s}
+[data-perf="lite"] .rail .games li:nth-child(n+6){animation-delay:.2s}
+.result:has(.winner){overflow:hidden}
+.result:has(.winner)::before,.result:has(.winner)::after{content:"";position:absolute;left:0;right:0;top:-100%;height:100%;pointer-events:none;background-repeat:repeat;animation:fall 2.8s cubic-bezier(.3,.1,.6,1) forwards}
+.result:has(.winner)::before{background-image:radial-gradient(circle,#fde047 0 3px,transparent 4px),radial-gradient(circle,#f472b6 0 3px,transparent 4px),radial-gradient(circle,#38bdf8 0 3px,transparent 4px);background-size:70px 90px,110px 130px,90px 100px;background-position:0 0,35px 40px,60px 15px}
+.result:has(.winner)::after{background-image:radial-gradient(circle,#4ade80 0 2.5px,transparent 3.5px),radial-gradient(circle,#fb923c 0 2.5px,transparent 3.5px);background-size:80px 110px,120px 90px;background-position:20px 30px,70px 5px;animation-duration:3.4s}
+.score li.bump{animation:pop .3s ease-out}
+@media (prefers-reduced-motion:reduce){[data-perf="lite"] body::after{animation:none}.result:has(.winner)::before,.result:has(.winner)::after{animation:none;display:none}}
+[data-motion="off"] .result::before,[data-motion="off"] .result::after{display:none}
