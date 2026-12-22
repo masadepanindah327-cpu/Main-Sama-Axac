@@ -1,5 +1,5 @@
 "use client";
-import { submitResult, validName } from "../../lib/online";
+import { startPlay, submitResult, validName } from "../../lib/online";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -81,6 +81,7 @@ export default function Match({ id }) {
     try { localStorage.setItem("karakter", id); } catch {}
   }
   const [playing, setPlaying] = useState(false);
+  const ticket = useRef(null);
   const [score, setScore] = useState([]);
   const [round, setRound] = useState(0);
   const [ended, setEnded] = useState(undefined);
@@ -133,6 +134,7 @@ export default function Match({ id }) {
   useEffect(() => setPapan(boardTheme()), []);
   // Practice is one short round against the bot that is never recorded.
   const target = practice ? 1 : game.target;
+  useEffect(() => { if (playing && bot && !practice) ticket.current = startPlay(id); }, [playing, round]);
   const champion = score.findIndex((s) => s >= target);
 
   const [stat, setStat] = useState(null);
@@ -156,7 +158,8 @@ export default function Match({ id }) {
       // The public board only takes a valid saved name; a failure here must never disturb the game.
       try {
         const who = localStorage.getItem("nama");
-        if (who && validName(who)) submitResult(who, id, outcome).catch(() => {});
+        if (who && validName(who)) submitResult(who, id, outcome, ticket.current).catch(() => {});
+        ticket.current = startPlay(id);
       } catch {}
       const fresh = newAchievements();
       if (fresh.length) { setUnlocked(fresh); sfx("ding"); }
