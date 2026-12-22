@@ -824,7 +824,7 @@ html[data-view="3d"] .play .stage{transform:perspective(800px) rotateX(14deg);tr
 .camrow button{min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--glass);color:var(--ink);font:inherit;cursor:pointer}
 .camrow button[aria-checked=true]{background:var(--ink);color:var(--bg);font-weight:700}
 .chess3d{display:grid;gap:10px;width:100%}
-.c3d-host{position:relative;width:100%;aspect-ratio:1;border-radius:18px;background:radial-gradient(120% 90% at 50% 0%,#274a86,#0a1430);overflow:hidden;box-shadow:0 18px 30px -18px rgba(0,0,0,.7)}
+.c3d-host{position:relative;width:100%;aspect-ratio:1;border-radius:18px;background:radial-gradient(120% 90% at 50% 0%,#4a3f38,#16110e);overflow:hidden;box-shadow:0 18px 30px -18px rgba(0,0,0,.7)}
 .c3d-note{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:20px;text-align:center;color:#fff}
 html[data-view="3d"] .play .arena.drive>canvas,html[data-view="3d"] .play .arena>canvas:not(.crowd){transform:perspective(760px) rotateX(16deg);transform-origin:50% 100%;box-shadow:0 14px 0 -4px rgba(0,0,0,.35),0 26px 30px -10px rgba(0,0,0,.5)}
 @media (prefers-reduced-motion:reduce){html[data-view="3d"] .play .arena canvas{transform:none}}

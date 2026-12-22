@@ -74,7 +74,7 @@ export default function ChessBoard({ names, bot, onEnd, net, round = 0, clock = 
   const [ask, setAsk] = useState(false);
   const [copied, setCopied] = useState(false);
   const [full3d, setFull3d] = useState(false);
-  useEffect(() => { try { if (localStorage.getItem("catur3d") === "on") setFull3d(true); } catch {} }, []);
+  useEffect(() => { try { const v = localStorage.getItem("catur3d"); if (v === "on" || (v !== "off" && document.documentElement.dataset.view === "3d")) setFull3d(true); } catch {} }, []);
   function toggle3d() { const n = !full3d; setFull3d(n); try { localStorage.setItem("catur3d", n ? "on" : "off"); } catch {} }
   const dragRef = useRef(null);
   const skipClick = useRef(false);

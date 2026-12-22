@@ -4,9 +4,9 @@ import { useEffect, useRef, useState } from "react";
 // A real 3D chessboard. Three.js loads only when this view opens. Pieces are built from lathe profiles and a few boxes,
 // so there are no model files to download. Taps are ray-cast onto the squares and handed back as "e4" style names.
 const VIEWS = {
-  putih: { pos: [0, 7.4, 9.2], look: [0, 0, 0.6] },
+  putih: { pos: [0, 11.2, 10.4], look: [0, 0, 0.5] },
   atas: { pos: [0, 13.5, 0.01], look: [0, 0, 0] },
-  hitam: { pos: [0, 7.4, -9.2], look: [0, 0, -0.6] },
+  hitam: { pos: [0, 11.2, -10.4], look: [0, 0, -0.5] },
 };
 const LABEL = { putih: "Sisi putih", atas: "Dari atas", hitam: "Sisi hitam" };
 const FILES = "abcdefgh";
@@ -32,21 +32,22 @@ export default function Chess3D({ board, selected, hints, last, disabled, onSqua
       let renderer;
       try { renderer = new THREE.WebGLRenderer({ antialias: !lite, alpha: true, powerPreference: "high-performance" }); } catch { setState("error"); return; }
       renderer.setPixelRatio(lite ? 1 : Math.min(devicePixelRatio || 1, 2));
+      renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95;
       renderer.shadowMap.enabled = !lite;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       el.appendChild(renderer.domElement);
       renderer.domElement.style.cssText = "width:100%;height:100%;display:block;touch-action:manipulation;border-radius:18px";
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 80);
-      scene.add(new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 1.0));
-      const sun = new THREE.DirectionalLight(0xffffff, 1.6);
+      scene.add(new THREE.HemisphereLight(0xfff1dc, 0x3a2a20, 0.55));
+      const sun = new THREE.DirectionalLight(0xfff4e0, 1.25);
       sun.position.set(-5, 11, 6); sun.castShadow = !lite;
       sun.shadow.mapSize.set(1024, 1024);
       Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 1, far: 30 });
       scene.add(sun);
 
       const tiles = [], tileOf = {};
-      const light = new THREE.Color(0xdbe4f3), dark = new THREE.Color(0x5b76ad);
+      const light = new THREE.Color(0xf0d9b0), dark = new THREE.Color(0xa56a3c);
       const tileGeo = new THREE.BoxGeometry(1, 0.22, 1);
       for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
         const m = new THREE.Mesh(tileGeo, new THREE.MeshStandardMaterial({ color: (r + c) % 2 ? dark : light, roughness: 0.55 }));
@@ -54,12 +55,12 @@ export default function Chess3D({ board, selected, hints, last, disabled, onSqua
         m.position.set(x, -0.11, z); m.receiveShadow = true; m.userData.sq = sqName(c, r); m.userData.base = m.material.color.clone();
         scene.add(m); tiles.push(m); tileOf[m.userData.sq] = m;
       }
-      const frameMesh = new THREE.Mesh(new THREE.BoxGeometry(9.2, 0.5, 9.2), new THREE.MeshStandardMaterial({ color: 0x142447, roughness: 0.7 }));
+      const frameMesh = new THREE.Mesh(new THREE.BoxGeometry(9.2, 0.5, 9.2), new THREE.MeshStandardMaterial({ color: 0x5a3519, roughness: 0.6 }));
       frameMesh.position.y = -0.38; frameMesh.receiveShadow = true; scene.add(frameMesh);
 
       const mats = {
-        w: new THREE.MeshStandardMaterial({ color: 0xf6f1e6, roughness: 0.35, metalness: 0.05 }),
-        b: new THREE.MeshStandardMaterial({ color: 0x2a3550, roughness: 0.4, metalness: 0.15 }),
+        w: new THREE.MeshStandardMaterial({ color: 0xefe3c4, roughness: 0.42, metalness: 0.08 }),
+        b: new THREE.MeshStandardMaterial({ color: 0x1d4a5c, roughness: 0.32, metalness: 0.25 }),
       };
       const V = (r, y) => new THREE.Vector2(r, y);
       const lathe = (pts) => new THREE.LatheGeometry(pts.map(([r, y]) => V(r, y)), lite ? 12 : 24);
@@ -89,6 +90,7 @@ export default function Chess3D({ board, selected, hints, last, disabled, onSqua
           if (type === "q") { for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; const s = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), mat); s.position.set(Math.cos(a) * 0.18, 1.08, Math.sin(a) * 0.18); g.add(s); } }
           if (type === "k") { g.add(box(0.1, 0.34, 0.1, 0, 1.22, 0, mat)); g.add(box(0.3, 0.1, 0.1, 0, 1.26, 0, mat)); }
         }
+        g.scale.setScalar(1.3);
         if (color === "b") g.rotation.y = Math.PI;
         return g;
       }
